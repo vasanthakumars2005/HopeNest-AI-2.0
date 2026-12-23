@@ -21,7 +21,7 @@ from app.db.session import get_db
 from app.models.audit import AuditEvent
 from app.models.session import UserSession
 from app.models.user import User, UserRole
-from app.schemas.auth import LoginRequest, RegisterRequest, UserResponse
+from app.schemas.auth import LoginRequest, ProfileUpdateRequest, RegisterRequest, UserResponse
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
@@ -125,6 +125,27 @@ def login(
 
 @router.get("/me", response_model=UserResponse)
 def me(current_user: User = Depends(get_current_user)) -> User:
+    return current_user
+
+
+
+@router.patch("/me", response_model=UserResponse)
+def update_me(
+    payload: ProfileUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    _csrf: None = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> User:
+    current_user.display_name = payload.display_name.strip()
+    db.add(AuditEvent(
+        actor_user_id=current_user.id,
+        action="account.profile_updated",
+        entity_type="user",
+        entity_id=str(current_user.id),
+        event_data={"fields": ["display_name"]},
+    ))
+    db.commit()
+    db.refresh(current_user)
     return current_user
 
 
