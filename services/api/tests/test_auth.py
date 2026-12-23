@@ -36,12 +36,12 @@ def client():
     Base.metadata.drop_all(bind=engine)
 
 
-def test_registration_hashes_password_and_assigns_basic_role(client):
+def test_registration_hashes_pin_and_assigns_basic_role(client):
     response = client.post(
         "/api/v1/auth/register",
         json={
             "email": "person@example.com",
-            "password": "a-very-strong-test-password",
+            "pin": "482619",
             "display_name": "Hope User",
         },
     )
@@ -67,7 +67,7 @@ def test_registration_hashes_password_and_assigns_basic_role(client):
 def test_registration_rejects_duplicate_email(client):
     payload = {
         "email": "duplicate@example.com",
-        "password": "a-very-strong-test-password",
+        "pin": "482619",
         "display_name": "Hope User",
     }
     assert client.post("/api/v1/auth/register", json=payload).status_code == 201
@@ -75,12 +75,12 @@ def test_registration_rejects_duplicate_email(client):
     assert response.status_code == 409
 
 
-def test_registration_rejects_short_password(client):
+def test_registration_rejects_short_pin(client):
     response = client.post(
         "/api/v1/auth/register",
         json={
             "email": "short@example.com",
-            "password": "tiny",
+            "pin": "123",
             "display_name": "Hope User",
         },
     )
@@ -92,7 +92,7 @@ def test_registration_rejects_blank_display_name(client):
         "/api/v1/auth/register",
         json={
             "email": "blank-name@example.com",
-            "password": "a-very-strong-test-password",
+            "pin": "482619",
             "display_name": "  ",
         },
     )
@@ -116,7 +116,7 @@ def test_password_reset_changes_password_and_consumes_token(client):
 
     client.post("/api/v1/auth/register", json={
         "email": "reset@example.com",
-        "password": "a-very-strong-test-password",
+        "pin": "482619",
         "display_name": "Reset User",
     })
     with TestingSessionLocal() as db:
@@ -156,11 +156,11 @@ def test_password_forgot_response_does_not_disclose_account_existence(client):
 def test_registered_account_can_sign_in_without_email_verification(client):
     client.post("/api/v1/auth/register", json={
         "email": "pending@example.com",
-        "password": "a-very-strong-test-password",
+        "pin": "482619",
         "display_name": "Pending User",
     })
     response = client.post("/api/v1/auth/login", json={
         "email": "pending@example.com",
-        "password": "a-very-strong-test-password",
+        "pin": "482619",
     })
     assert response.status_code == 200
