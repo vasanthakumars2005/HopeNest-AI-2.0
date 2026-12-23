@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, HttpUrl
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
 
 class OpportunitySourceResponse(BaseModel):
@@ -28,9 +28,6 @@ class OpportunityResponse(BaseModel):
 class PublicOpportunityResponse(OpportunityResponse):
     source_name: str
     source_url: HttpUrl
-
-
-from pydantic import Field
 
 
 class OpportunityCreateRequest(BaseModel):
