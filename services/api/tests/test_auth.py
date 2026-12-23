@@ -50,7 +50,8 @@ def test_registration_hashes_password_and_assigns_basic_role(client):
     data = response.json()
     assert data["email"] == "person@example.com"
     assert data["role"] == UserRole.USER.value
-    assert data["is_email_verified"] is False
+    assert data["is_active"] is True
+    assert "is_email_verified" not in data
     assert "password" not in data
     assert "password_hash" not in data
 
@@ -98,34 +99,13 @@ def test_registration_rejects_blank_display_name(client):
     assert response.status_code == 422
 
 
-def test_email_verification_token_is_single_use(client):
-    from app.core.account_tokens import EMAIL_VERIFICATION_LIFETIME, issue_account_token
-    from app.models.account_token import AccountTokenPurpose
-    from app.models.user import User
-
-    client.post("/api/v1/auth/register", json={
-        "email": "verify@example.com",
-        "password": "a-very-strong-test-password",
-        "display_name": "Verify User",
-    })
-    with TestingSessionLocal() as db:
-        user = db.query(User).filter_by(email="verify@example.com").one()
-        token = issue_account_token(
-            db,
-            user_id=user.id,
-            purpose=AccountTokenPurpose.EMAIL_VERIFICATION,
-            lifetime=EMAIL_VERIFICATION_LIFETIME,
-        )
-        db.commit()
-
-    first = client.post("/api/v1/auth/verify-email", json={"token": token})
-    second = client.post("/api/v1/auth/verify-email", json={"token": token})
-    assert first.status_code == 200
-    assert second.status_code == 400
-
-    with TestingSessionLocal() as db:
-        user = db.query(User).filter_by(email="verify@example.com").one()
-        assert user.is_email_verified is True
+def test_email_verification_endpoints_are_removed(client):
+    assert client.post(
+        "/api/v1/auth/verify-email", json={"token": "x" * 32}
+    ).status_code == 404
+    assert client.post(
+        "/api/v1/auth/resend-verification", json={"email": "person@example.com"}
+    ).status_code == 404
 
 
 def test_password_reset_changes_password_and_consumes_token(client):
@@ -173,7 +153,7 @@ def test_password_forgot_response_does_not_disclose_account_existence(client):
     assert "If an active account matches" in response.json()["message"]
 
 
-def test_unverified_account_cannot_sign_in(client):
+def test_registered_account_can_sign_in_without_email_verification(client):
     client.post("/api/v1/auth/register", json={
         "email": "pending@example.com",
         "password": "a-very-strong-test-password",
@@ -183,5 +163,4 @@ def test_unverified_account_cannot_sign_in(client):
         "email": "pending@example.com",
         "password": "a-very-strong-test-password",
     })
-    assert response.status_code == 403
-    assert "verify your email" in response.json()["detail"].lower()
+    assert response.status_code == 200
