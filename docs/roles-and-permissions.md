@@ -25,3 +25,8 @@ This is the initial authorization policy. The API must enforce every permission 
 ## Implementation status
 
 The user model currently defines the role enum and registration assigns the basic user role. Full login/session management, permission dependencies, MFA, role administration and audit workflows remain planned work. Do not treat the role enum alone as a complete authorization system.
+
+
+## Provisioning and administration
+
+The first super administrator is provisioned once using the backend bootstrap command documented in `services/api/README.md`. The role-management API cannot promote an account to super administrator. Super administrators can manage other non-super-admin roles; administrators can suspend accounts within the limits enforced by the API. Suspending an account revokes its active sessions.
