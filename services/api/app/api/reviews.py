@@ -10,7 +10,8 @@ from app.models.audit import AuditEvent
 from app.models.opportunity import Opportunity, OpportunitySource, OpportunityStatus
 from app.models.review import OpportunityReview
 from app.models.user import User
-from app.schemas.opportunity import PublicOpportunityResponse\nfrom app.schemas.review import OpportunityReviewCreate, OpportunityReviewResponse
+from app.schemas.opportunity import PublicOpportunityResponse
+from app.schemas.review import OpportunityReviewCreate, OpportunityReviewResponse
 
 router = APIRouter(prefix="/opportunities", tags=["verification"])
 
