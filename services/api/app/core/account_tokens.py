@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session
 from app.models.account_token import AccountToken, AccountTokenPurpose
 
 
-EMAIL_VERIFICATION_LIFETIME = timedelta(hours=24)
 PASSWORD_RESET_LIFETIME = timedelta(minutes=30)
 
 
