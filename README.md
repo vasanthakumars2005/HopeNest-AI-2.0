@@ -65,6 +65,7 @@ API health endpoint: http://localhost:8000/health
 - `/account` — authenticated account overview, profile name editing and sign-out.
 - `/review` — permission-gated internal opportunity verification queue.
 - `/submit` — permission-gated opportunity submission form for content administrators.
+- `/admin/users` — super-administrator user-role management screen.
 
 API routes are documented in [`services/api/README.md`](services/api/README.md).
 
