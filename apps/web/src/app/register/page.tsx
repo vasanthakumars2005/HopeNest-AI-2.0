@@ -28,7 +28,7 @@ export default function RegisterPage() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail ?? "Registration failed.");
-      window.location.assign("/login?registered=1");
+      window.location.assign("/opportunities");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Registration failed.");
     } finally {
