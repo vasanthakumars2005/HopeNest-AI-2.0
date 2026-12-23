@@ -344,3 +344,46 @@ footer p { margin: 0; color: #849087; font-size: 10px; }
 .console-main-foot { color:#849ab6; }
 .console-main-foot i { color:#3a9ae8; }
 @media(max-width:680px) { .console-auth-page { background:#f2f7ff; } }
+
+
+/* Calm, welcoming HopeNest blue palette — restrained highlights and gentle motion */
+.console-auth-page { background:#f5f8fc; color:#24364d; }
+.console-auth-layout { border-color:#e4eaf2; box-shadow:0 22px 65px rgba(29,55,88,.07); }
+.console-auth-aside { background:linear-gradient(150deg,#233f68 0%,#315b88 58%,#52799e 100%); }
+.console-auth-aside:before { opacity:.055; }
+.console-aside-orb { opacity:.42; }
+.console-aside-label { color:#d8e5f2; }
+.console-aside-label span { background:#b5c9df; box-shadow:0 0 0 4px rgba(181,201,223,.13); }
+.console-aside-content h1 em { color:#d6e2ef; }
+.console-aside-content > p { color:#dce6f0; }
+.console-feature-icon { border-color:rgba(230,240,250,.19); background:rgba(230,240,250,.08); color:#e0ebf5; }
+.console-feature-list strong { color:#fff; }
+.console-feature-list small { color:#d0deeb; }
+.console-aside-bottom { color:#c2d2e2; }
+.console-register-card h2 { color:#263f60; }
+.console-register-spark { border-color:#e2e9f1; background:#f3f6fa; color:#5c7898; }
+.console-register-input:focus-within { border-color:#91a9c4; box-shadow:0 0 0 3px #edf2f7; }
+.console-register-input > span { color:#8298b1; }
+.console-register-input button,.console-register-footer a { color:#496c91; }
+.console-register-submit { background:#355d85; box-shadow:0 7px 16px rgba(42,77,113,.16); }
+.console-register-submit:hover { background:#2c5075; box-shadow:0 9px 19px rgba(42,77,113,.19); }
+.console-register-submit,.console-register-input,.console-auth-top-actions a,.console-register-card { transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease; }
+.console-aside-orb,.console-aside-orb:before { animation:none !important; }
+.login-page { background:#f5f7fa; color:#24364d; }
+.login-layout { border-color:#e5eaf0; box-shadow:0 22px 65px rgba(29,55,88,.07); }
+.login-story { background:linear-gradient(150deg,#263f62 0%,#355b7d 58%,#557997 100%); }
+.login-story:before { opacity:.07; }
+.login-story-glow { opacity:.45; }
+.login-story-top,.login-story-copy p { color:#dce6ef; }
+.login-kicker,.login-story-footer { color:#c8d8e7; }
+.login-story-copy h1 em { color:#d6e2ef; }
+.login-panel-heading .eyebrow { color:#657f9b; }
+.login-icon { border-color:#e1e8ef; background:#f3f6f9; color:#607c9a; }
+.login-input-wrap:focus-within { border-color:#91a9c4; background:#fff; box-shadow:0 0 0 3px #edf2f7; }
+.login-submit { background:#355d85; box-shadow:0 7px 16px rgba(42,77,113,.16); }
+.login-submit:hover { background:#2c5075; box-shadow:0 9px 19px rgba(42,77,113,.19); }
+.login-password-label a,.login-show-password,.login-panel-bottom a { color:#557596; }
+.login-create-account { color:#496783; }
+.login-create-account:hover { border-color:#cbd7e3; background:#f7f9fb; }
+.login-security > span { background:#edf2f6; color:#5f7b98; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
