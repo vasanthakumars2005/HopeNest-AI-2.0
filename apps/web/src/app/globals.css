@@ -225,3 +225,8 @@ footer p { margin: 0; color: #849087; font-size: 10px; }
 .saved-opportunities a span, .saved-opportunities a small { display: block; }
 .saved-opportunities a span { color: var(--green); font-size: 11px; font-weight: 700; }
 .saved-opportunities a small { margin-top: 4px; color: #89958e; font-size: 9px; text-transform: capitalize; }
+
+.session-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #edf0eb; color: #53675a; font-size: 10px; }
+.session-row span, .session-row small { display: block; }
+.session-row small { margin-top: 4px; color: #89958e; font-size: 9px; }
+.session-row button { padding: 8px 11px; font: inherit; font-size: 9px; cursor: pointer; }
