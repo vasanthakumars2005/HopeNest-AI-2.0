@@ -62,7 +62,8 @@ API health endpoint: http://localhost:8000/health
 - `/opportunities` — verified-only opportunity catalogue with source links.
 - `/register` — account registration.
 - `/login` — sign-in.
-- `/account` — authenticated account overview and sign-out.
+- `/account` — authenticated account overview, profile name editing and sign-out.
+- `/review` — permission-gated internal opportunity verification queue.
 
 API routes are documented in [`services/api/README.md`](services/api/README.md).
 
