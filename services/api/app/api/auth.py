@@ -41,7 +41,7 @@ router = APIRouter(prefix="/auth", tags=["authentication"])
 
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
+def register(payload: RegisterRequest, response: Response, db: Session = Depends(get_db)) -> User:
     normalized_email = str(payload.email).strip().lower() if payload.email else None
     normalized_phone = payload.phone
     condition = User.email == normalized_email if normalized_email else User.phone == normalized_phone
@@ -67,7 +67,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this email or phone number already exists.") from None
     db.refresh(user)
-    return user
+    return _create_user_session(user, response, db)
 
 
 @router.post("/password/forgot", status_code=status.HTTP_202_ACCEPTED)
