@@ -196,3 +196,7 @@ footer p { margin: 0; color: #849087; font-size: 10px; }
 .admin-role-controls small { color: #68846e; font-size: 9px; }
 .admin-role-label { color: #5d7564; font-size: 10px; font-weight: 700; text-transform: capitalize; }
 @media (max-width: 620px) { .admin-users-content { padding: 25px 6% 55px; } .admin-user-row { align-items: flex-start; flex-direction: column; } .admin-role-controls { justify-content: flex-start; } }
+
+.account-links { display: flex; flex-wrap: wrap; gap: 9px 15px; margin: 18px 0; }
+.account-links a { color: var(--green); font-size: 10px; font-weight: 700; }
+.account-links a:hover { text-decoration: underline; }
