@@ -34,9 +34,9 @@ def client():
         db.add(User(
             email="login@example.com",
             password_hash=hash_password("correct-horse-battery-staple"),
+            pin_hash=hash_password("123456"),
             display_name="Login User",
             role=UserRole.USER,
-                is_email_verified=True,
         ))
         db.commit()
     with TestClient(app) as test_client:
@@ -48,7 +48,7 @@ def client():
 def test_login_sets_http_only_session_and_csrf_cookie(client):
     response = client.post(
         "/api/v1/auth/login",
-        json={"email": "login@example.com", "password": "correct-horse-battery-staple"},
+        json={"identifier": "login@example.com", "pin": "123456"},
     )
     assert response.status_code == 200
     assert response.json()["email"] == "login@example.com"
@@ -60,7 +60,7 @@ def test_login_sets_http_only_session_and_csrf_cookie(client):
 def test_login_rejects_incorrect_password(client):
     response = client.post(
         "/api/v1/auth/login",
-        json={"email": "login@example.com", "password": "incorrect-password"},
+        json={"identifier": "login@example.com", "pin": "123456"},
     )
     assert response.status_code == 401
 
@@ -68,7 +68,7 @@ def test_login_rejects_incorrect_password(client):
 def test_authenticated_me_and_csrf_protected_logout(client):
     login = client.post(
         "/api/v1/auth/login",
-        json={"email": "login@example.com", "password": "correct-horse-battery-staple"},
+        json={"identifier": "login@example.com", "pin": "123456"},
     )
     assert login.status_code == 200
     assert client.get("/api/v1/auth/me").status_code == 200
@@ -85,7 +85,7 @@ def test_authenticated_me_and_csrf_protected_logout(client):
 def test_profile_update_requires_csrf_and_changes_display_name(client):
     login = client.post(
         "/api/v1/auth/login",
-        json={"email": "login@example.com", "password": "correct-horse-battery-staple"},
+        json={"identifier": "login@example.com", "pin": "123456"},
     )
     assert login.status_code == 200
 
@@ -106,11 +106,11 @@ def test_password_change_revokes_other_sessions(client):
     with TestClient(app) as first_client, TestClient(app) as second_client:
         first_login = first_client.post(
             "/api/v1/auth/login",
-            json={"email": "login@example.com", "password": "correct-horse-battery-staple"},
+            json={"identifier": "login@example.com", "pin": "123456"},
         )
         second_login = second_client.post(
             "/api/v1/auth/login",
-            json={"email": "login@example.com", "password": "correct-horse-battery-staple"},
+            json={"identifier": "login@example.com", "pin": "123456"},
         )
         assert first_login.status_code == 200
         assert second_login.status_code == 200
@@ -131,7 +131,7 @@ def test_password_change_revokes_other_sessions(client):
 def test_user_can_list_and_revoke_current_session(client):
     login = client.post(
         "/api/v1/auth/login",
-        json={"email": "login@example.com", "password": "correct-horse-battery-staple"},
+        json={"identifier": "login@example.com", "pin": "123456"},
     )
     assert login.status_code == 200
 
