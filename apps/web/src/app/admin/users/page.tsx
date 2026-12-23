@@ -22,6 +22,7 @@ function csrfToken() {
 
 function UserRow({ user, currentUserId }: { user: User; currentUserId: number }) {
   const [role, setRole] = useState(user.role);
+  const [active, setActive] = useState(user.is_active);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const canEdit = user.id !== currentUserId && roles.includes(user.role);
@@ -48,14 +49,14 @@ function UserRow({ user, currentUserId }: { user: User; currentUserId: number })
 
   return (
     <article className="admin-user-row">
-      <div className="admin-user-identity"><strong>{user.display_name}</strong><span>{user.email}</span><small>{user.is_email_verified ? "Email verified" : "Email pending"}</small></div>
+      <div className="admin-user-identity"><strong>{user.display_name}</strong><span>{user.email}</span><small>{user.is_email_verified ? "Email verified" : "Email pending"} · {active ? "Active" : "Suspended"}</small></div>
       <div className="admin-role-controls">
         {canEdit ? (
           <>
             <select aria-label={`Role for ${user.email}`} value={role} onChange={event => setRole(event.target.value)}>
               {roles.map(value => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
             </select>
-            <button className="secondary-button" onClick={save} disabled={busy || role === user.role}>{busy ? "Saving…" : "Save role"}</button>
+            <button className="secondary-button" onClick={save} disabled={busy || role === user.role}>{busy ? "Saving…" : "Save role"}</button>\n            <button className="secondary-button" onClick={toggleStatus} disabled={busy}>{active ? "Suspend" : "Reactivate"}</button>
           </>
         ) : <span className="admin-role-label">{user.role.replaceAll("_", " ")}</span>}
         {message && <small role="status">{message}</small>}
