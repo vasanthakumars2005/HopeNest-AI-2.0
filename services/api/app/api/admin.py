@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -7,8 +9,9 @@ from app.core.session_security import require_csrf
 from app.db.session import get_db
 from app.models.audit import AuditEvent
 from app.models.opportunity import Opportunity, OpportunitySource, OpportunityStatus
+from app.models.session import UserSession
 from app.models.user import User
-from app.schemas.auth import RoleUpdateRequest, UserResponse
+from app.schemas.auth import AccountStatusUpdateRequest, RoleUpdateRequest, UserResponse
 from app.schemas.opportunity import OpportunityCreateRequest, OpportunityCreatedResponse
 
 router = APIRouter(prefix="/admin", tags=["administration"])
@@ -65,6 +68,49 @@ def create_opportunity(
         "source_name": source.name,
         "source_url": source.canonical_url,
     }
+
+
+
+@router.patch("/users/{user_id}/status", response_model=UserResponse)
+def update_user_status(
+    user_id: int,
+    payload: AccountStatusUpdateRequest,
+    actor: User = Depends(require_permission("users:manage")),
+    _csrf: None = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> User:
+    if actor.id == user_id:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Administrators cannot suspend their own account.",
+        )
+
+    target = db.get(User, user_id)
+    if target is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+
+    target.is_active = payload.is_active
+    if not payload.is_active:
+        sessions = db.scalars(
+            select(UserSession).where(
+                UserSession.user_id == target.id,
+                UserSession.revoked_at.is_(None),
+            )
+        ).all()
+        now = datetime.now(timezone.utc)
+        for session in sessions:
+            session.revoked_at = now
+
+    db.add(AuditEvent(
+        actor_user_id=actor.id,
+        action="account.status_changed",
+        entity_type="user",
+        entity_id=str(target.id),
+        event_data={"is_active": target.is_active},
+    ))
+    db.commit()
+    db.refresh(target)
+    return target
 
 
 @router.patch("/users/{user_id}/role", response_model=UserResponse)
