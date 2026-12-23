@@ -15,6 +15,7 @@ type Opportunity = {
   source_url: string;
   discovered_at: string;
   last_checked_at: string | null;
+  expires_at: string | null;
 };
 
 export default function OpportunitiesPage() {
@@ -79,7 +80,7 @@ export default function OpportunitiesPage() {
                 <span>Source: {item.source_name}</span>
                 <a href={item.source_url} target="_blank" rel="noreferrer">View original source ↗</a>
               </div>
-              <small>Last checked: {item.last_checked_at ? new Date(item.last_checked_at).toLocaleDateString() : "Not recorded"}</small>
+              <small>Last checked: {item.last_checked_at ? new Date(item.last_checked_at).toLocaleDateString() : "Not recorded"}{item.expires_at ? ` · Expires: ${new Date(item.expires_at).toLocaleDateString()}` : ""}</small>
             </article>
           ))}
         </div>
