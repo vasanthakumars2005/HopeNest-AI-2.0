@@ -14,8 +14,6 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_from_email: str = ""
     smtp_starttls: bool = True
-    staging_basic_auth_user: str = ""
-    staging_basic_auth_password: str = ""
 
     @property
     def email_delivery_enabled(self) -> bool:
