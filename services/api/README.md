@@ -23,6 +23,7 @@ Interactive API documentation is available at http://localhost:8000/docs.
 ## Current endpoints
 
 - `GET /health` — process health check.
+- `GET /ready` — database readiness check.
 - `POST /api/v1/auth/register` — create a basic user account.
 - `POST /api/v1/auth/login` — create an opaque server-side session.
 - `GET /api/v1/auth/me` — return the signed-in account.
