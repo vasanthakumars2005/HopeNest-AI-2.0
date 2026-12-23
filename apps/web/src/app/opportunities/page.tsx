@@ -74,7 +74,7 @@ export default function OpportunitiesPage() {
           {filtered.map(item => (
             <article className="opportunity-card" key={item.id}>
               <div className="opportunity-meta"><span className="verified-label">✓ Verified</span><span>{item.category}</span></div>
-              <h2>{item.title}</h2>
+              <h2><Link href={`/opportunities/${item.id}`}>{item.title}</Link></h2>
               <p>{item.summary}</p>
               <div className="opportunity-source">
                 <span>Source: {item.source_name}</span>
