@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.account_tokens import EMAIL_VERIFICATION_LIFETIME, PASSWORD_RESET_LIFETIME, consume_account_token, issue_account_token
+from app.core.account_tokens import PASSWORD_RESET_LIFETIME, consume_account_token, issue_account_token
 from app.core.email import send_account_email
 from app.core.security import hash_password, verify_password
 from app.core.session_security import (
@@ -22,7 +22,7 @@ from app.core.session_security import (
 )
 from app.db.session import get_db
 from app.models.audit import AuditEvent
-from app.models.account_token import AccountToken, AccountTokenPurpose
+from app.models.account_token import AccountTokenPurpose
 from app.models.session import UserSession
 from app.models.user import User, UserRole
 from app.schemas.auth import (
@@ -54,7 +54,6 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
         display_name=payload.display_name.strip(),
         role=UserRole.USER,
         is_active=True,
-        is_email_verified=True,
     )
     try:
         db.add(user)
@@ -64,7 +63,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
             action="account.registered",
             entity_type="user",
             entity_id=str(user.id),
-            event_data={"email_verification": "disabled"},
+            event_data={},
         ))
         db.commit()
     except IntegrityError:
@@ -75,26 +74,6 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
         ) from None
     db.refresh(user)
     return user
-
-
-@router.post("/verify-email")
-def verify_email(payload: AccountTokenRequest, db: Session = Depends(get_db)) -> dict[str, str]:
-    token = consume_account_token(db, raw_token=payload.token, purpose=AccountTokenPurpose.EMAIL_VERIFICATION)
-    if token is None:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This verification link is invalid or expired.")
-    user = db.get(User, token.user_id)
-    if user is None or not user.is_active:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This verification link is invalid or expired.")
-    user.is_email_verified = True
-    db.add(AuditEvent(actor_user_id=user.id, action="account.email_verified", entity_type="user", entity_id=str(user.id), event_data={}))
-    db.commit()
-    return {"status": "email_verified"}
-
-
-@router.post("/resend-verification", status_code=status.HTTP_202_ACCEPTED)
-def resend_verification(payload: EmailAddressRequest, db: Session = Depends(get_db)) -> dict[str, str]:
-    # Kept for backwards compatibility; verification is disabled for new registrations.
-    return {"message": "Email verification is currently disabled."}
 
 
 @router.post("/password/forgot", status_code=status.HTTP_202_ACCEPTED)
