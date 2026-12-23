@@ -14,7 +14,9 @@
 - [x] Secure sign-in, sign-out and session revocation foundation
 - [ ] Password reset and account recovery
 - [x] Initial role model and permission policy
-- [ ] Enforced privileged route authorization and audit events
+- [x] Server-side permission checks for verification and role management
+- [x] Audit events for account and review actions
+- [ ] MFA, session administration and full audit controls
 - [ ] Privileged-account MFA
 
 ## Phase 3 — Opportunity catalogue
