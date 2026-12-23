@@ -67,10 +67,7 @@ def client():
 def test_verification_decision_requires_csrf_and_publishes_verified_record(client):
     login = client.post(
         "/api/v1/auth/login",
-        json={
-            "email": "reviewer@example.com",
-            "password": "reviewer-strong-password-123",
-        },
+        json={"identifier": "reviewer@example.com", "pin": "123456"},
     )
     assert login.status_code == 200
 
@@ -99,10 +96,7 @@ def test_verification_decision_requires_csrf_and_publishes_verified_record(clien
 def test_verified_opportunity_can_be_saved_and_unsaved(client):
     login = client.post(
         "/api/v1/auth/login",
-        json={
-            "email": "reviewer@example.com",
-            "password": "reviewer-strong-password-123",
-        },
+        json={"identifier": "reviewer@example.com", "pin": "123456"},
     )
     assert login.status_code == 200
 
