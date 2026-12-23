@@ -125,3 +125,23 @@ def test_password_change_revokes_other_sessions(client):
         assert changed.status_code == 200
         assert first_client.get("/api/v1/auth/me").status_code == 200
         assert second_client.get("/api/v1/auth/me").status_code == 401
+
+
+def test_user_can_list_and_revoke_current_session(client):
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "login@example.com", "password": "correct-horse-battery-staple"},
+    )
+    assert login.status_code == 200
+
+    sessions = client.get("/api/v1/auth/sessions")
+    assert sessions.status_code == 200
+    assert len(sessions.json()) == 1
+    assert sessions.json()[0]["is_current"] is True
+
+    revoked = client.post(
+        f"/api/v1/auth/sessions/{sessions.json()[0]['id']}/revoke",
+        headers={"X-CSRF-Token": login.cookies["hn_csrf"]},
+    )
+    assert revoked.status_code == 204
+    assert client.get("/api/v1/auth/me").status_code == 401
