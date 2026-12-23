@@ -73,8 +73,42 @@ def upgrade() -> None:
     op.create_index("ix_user_sessions_token_hash", "user_sessions", ["token_hash"], unique=True)
     op.create_index("ix_user_sessions_expires_at", "user_sessions", ["expires_at"])
 
+    op.create_table(
+        "opportunity_reviews",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("opportunity_id", sa.Integer(), sa.ForeignKey("opportunities.id", ondelete="CASCADE"), nullable=False),
+        sa.Column("reviewer_user_id", sa.Integer(), sa.ForeignKey("users.id"), nullable=False),
+        sa.Column("decision", sa.String(length=40), nullable=False),
+        sa.Column("notes", sa.Text(), nullable=False),
+        sa.Column("evidence_url", sa.String(length=2048), nullable=True),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+    )
+    op.create_index("ix_opportunity_reviews_opportunity_id", "opportunity_reviews", ["opportunity_id"])
+    op.create_index("ix_opportunity_reviews_reviewer_user_id", "opportunity_reviews", ["reviewer_user_id"])
+
+    op.create_table(
+        "audit_events",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("actor_user_id", sa.Integer(), sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True),
+        sa.Column("action", sa.String(length=100), nullable=False),
+        sa.Column("entity_type", sa.String(length=80), nullable=False),
+        sa.Column("entity_id", sa.String(length=100), nullable=False),
+        sa.Column("event_data", sa.JSON(), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+    )
+    op.create_index("ix_audit_events_actor_user_id", "audit_events", ["actor_user_id"])
+    op.create_index("ix_audit_events_action", "audit_events", ["action"])
+    op.create_index("ix_audit_events_created_at", "audit_events", ["created_at"])
+
 
 def downgrade() -> None:
+    op.drop_index("ix_audit_events_created_at", table_name="audit_events")
+    op.drop_index("ix_audit_events_action", table_name="audit_events")
+    op.drop_index("ix_audit_events_actor_user_id", table_name="audit_events")
+    op.drop_table("audit_events")
+    op.drop_index("ix_opportunity_reviews_reviewer_user_id", table_name="opportunity_reviews")
+    op.drop_index("ix_opportunity_reviews_opportunity_id", table_name="opportunity_reviews")
+    op.drop_table("opportunity_reviews")
     op.drop_index("ix_user_sessions_expires_at", table_name="user_sessions")
     op.drop_index("ix_user_sessions_token_hash", table_name="user_sessions")
     op.drop_index("ix_user_sessions_user_id", table_name="user_sessions")
