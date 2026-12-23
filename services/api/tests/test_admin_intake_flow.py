@@ -34,9 +34,9 @@ def client():
         db.add(User(
             email="content-admin@example.com",
             password_hash=hash_password("content-admin-password-123"),
+            pin_hash=hash_password("123456"),
             display_name="Content Administrator",
             role=UserRole.ADMINISTRATOR,
-                is_email_verified=True,
         ))
         db.commit()
 
