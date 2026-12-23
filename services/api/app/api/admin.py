@@ -18,6 +18,18 @@ router = APIRouter(prefix="/admin", tags=["administration"])
 
 
 
+@router.get("/users", response_model=list[UserResponse])
+def list_users(
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    actor: User = Depends(require_permission("roles:manage")),
+    db: Session = Depends(get_db),
+) -> list[User]:
+    return list(
+        db.scalars(select(User).order_by(User.id.asc()).limit(limit).offset(offset)).all()
+    )
+
+
 @router.post(
     "/opportunities",
     response_model=OpportunityCreatedResponse,
