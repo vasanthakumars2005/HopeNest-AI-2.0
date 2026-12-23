@@ -60,7 +60,7 @@ def test_login_sets_http_only_session_and_csrf_cookie(client):
 def test_login_rejects_incorrect_password(client):
     response = client.post(
         "/api/v1/auth/login",
-        json={"identifier": "login@example.com", "pin": "123456"},
+        json={"identifier": "login@example.com", "pin": "000000"},
     )
     assert response.status_code == 401
 
