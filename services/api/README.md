@@ -24,9 +24,7 @@ Interactive API documentation is available at http://localhost:8000/docs.
 
 - `GET /health` — process health check.
 - `GET /ready` — database readiness check.
-- `POST /api/v1/auth/register` — create a basic user account and send a verification email when SMTP is configured.
-- `POST /api/v1/auth/verify-email` — verify an account using a single-use email token.
-- `POST /api/v1/auth/resend-verification` — request another verification email without disclosing account existence.
+- `POST /api/v1/auth/register` — create an active user account; no email verification is required.
 - `POST /api/v1/auth/password/forgot` — request a single-use password reset link.
 - `POST /api/v1/auth/password/reset` — reset a password and revoke active sessions.
 - `POST /api/v1/auth/login` — create an opaque server-side session.
@@ -56,7 +54,7 @@ After applying migrations, provision the first super administrator once from a s
 python scripts/bootstrap_super_admin.py
 ```
 
-The command refuses to run if a super administrator already exists or the email is already registered. It does not print the password. Remove the bootstrap secret from the environment immediately after use. The bootstrap account begins with email verification pending; configure SMTP and complete email verification before production use.
+The command refuses to run if a super administrator already exists or the email is already registered. It does not print the password. Remove the bootstrap secret from the environment immediately after use. Email verification is not part of account registration or sign-in.
 
 ## Checks
 
