@@ -1,0 +1,46 @@
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.db.session import get_db
+from app.models.opportunity import Opportunity, OpportunitySource, OpportunityStatus
+from app.schemas.opportunity import PublicOpportunityResponse
+
+router = APIRouter(prefix="/opportunities", tags=["opportunities"])
+
+
+@router.get("", response_model=list[PublicOpportunityResponse])
+def list_verified_opportunities(
+    category: str | None = Query(default=None, max_length=80),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """Public discovery exposes only opportunities that passed human verification."""
+    statement = (
+        select(Opportunity, OpportunitySource)
+        .join(OpportunitySource, Opportunity.source_id == OpportunitySource.id)
+        .where(Opportunity.status == OpportunityStatus.VERIFIED)
+        .order_by(Opportunity.last_checked_at.desc(), Opportunity.id.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    if category:
+        statement = statement.where(Opportunity.category == category.strip())
+
+    rows = db.execute(statement).all()
+    return [
+        {
+            "id": opportunity.id,
+            "title": opportunity.title,
+            "summary": opportunity.summary,
+            "category": opportunity.category,
+            "status": opportunity.status.value,
+            "source_id": source.id,
+            "source_name": source.name,
+            "source_url": source.canonical_url,
+            "discovered_at": opportunity.discovered_at,
+            "last_checked_at": opportunity.last_checked_at,
+        }
+        for opportunity, source in rows
+    ]
