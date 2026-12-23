@@ -65,3 +65,11 @@ class SessionResponse(BaseModel):
     created_at: datetime
     expires_at: datetime
     is_current: bool
+
+
+class AccountTokenRequest(BaseModel):
+    token: str = Field(min_length=20, max_length=256)
+
+
+class PasswordResetRequest(AccountTokenRequest):
+    new_password: str = Field(min_length=12, max_length=128)
