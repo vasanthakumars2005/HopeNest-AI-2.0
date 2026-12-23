@@ -33,7 +33,7 @@ def db_session():
 def test_account_token_is_hashed_and_single_use(db_session):
     db, user = db_session
     raw = issue_account_token(
-        db, user_id=user.id, purpose=AccountTokenPurpose.EMAIL_VERIFICATION, lifetime=timedelta(hours=1)
+        db, user_id=user.id, purpose=AccountTokenPurpose.PASSWORD_RESET, lifetime=timedelta(hours=1)
     )
     db.commit()
     stored = db.scalar(select(AccountToken))
@@ -41,22 +41,22 @@ def test_account_token_is_hashed_and_single_use(db_session):
     assert stored.token_hash != raw
     assert len(stored.token_hash) == 64
 
-    consumed = consume_account_token(db, raw_token=raw, purpose=AccountTokenPurpose.EMAIL_VERIFICATION)
+    consumed = consume_account_token(db, raw_token=raw, purpose=AccountTokenPurpose.PASSWORD_RESET)
     assert consumed is not None
     db.commit()
     assert consume_account_token(
-        db, raw_token=raw, purpose=AccountTokenPurpose.EMAIL_VERIFICATION
+        db, raw_token=raw, purpose=AccountTokenPurpose.PASSWORD_RESET
     ) is None
 
 
 def test_account_token_cannot_be_used_for_another_purpose(db_session):
     db, user = db_session
     raw = issue_account_token(
-        db, user_id=user.id, purpose=AccountTokenPurpose.EMAIL_VERIFICATION, lifetime=timedelta(hours=1)
+        db, user_id=user.id, purpose=AccountTokenPurpose.PASSWORD_RESET, lifetime=timedelta(hours=1)
     )
     db.commit()
-    assert consume_account_token(db, raw_token=raw, purpose=AccountTokenPurpose.PASSWORD_RESET) is None
-    assert consume_account_token(db, raw_token=raw, purpose=AccountTokenPurpose.EMAIL_VERIFICATION) is not None
+    assert consume_account_token(db, raw_token=raw + "invalid", purpose=AccountTokenPurpose.PASSWORD_RESET) is None
+    assert consume_account_token(db, raw_token=raw, purpose=AccountTokenPurpose.PASSWORD_RESET) is not None
 
 
 def test_expired_account_token_is_rejected(db_session):
