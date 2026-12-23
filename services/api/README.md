@@ -29,6 +29,8 @@ Interactive API documentation is available at http://localhost:8000/docs.
 - `GET /api/v1/auth/me` — return the signed-in account.
 - `PATCH /api/v1/auth/me` — update the display name with CSRF protection.
 - `POST /api/v1/auth/password` — change password with CSRF protection and revoke other active sessions.
+- `GET /api/v1/auth/sessions` — list the signed-in user’s active sessions.
+- `POST /api/v1/auth/sessions/{id}/revoke` — revoke one of the signed-in user’s sessions with CSRF protection.
 - `POST /api/v1/auth/logout` — revoke the current session; requires the CSRF header.
 - `GET /api/v1/opportunities` — list verified, non-expired public opportunities only.
 - `GET /api/v1/opportunities/id/{id}` — fetch one verified, non-expired opportunity.
