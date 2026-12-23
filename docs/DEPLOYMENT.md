@@ -31,7 +31,7 @@ The API container applies Alembic migrations before starting Uvicorn. The databa
 
 1. Put a maintained TLS reverse proxy/load balancer in front of the web and API services. Route the frontend domain to port 3000 and API domain to port 8000.
 2. Configure HTTPS, HSTS at the edge, firewall rules and trusted proxy settings.
-3. Configure real SMTP delivery and complete email verification/password recovery before enabling public registration.
+3. Configure real SMTP delivery using the SMTP variables in `.env.production.example`. Email verification and password recovery endpoints are available; test delivery end-to-end before enabling public registration.
 4. Add rate limits for login, registration, password recovery and other abuse-prone endpoints.
 5. Require MFA for administrator and verification roles and review bootstrap administrator setup.
 6. Configure encrypted, automated PostgreSQL backups and test restoration.
