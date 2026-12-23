@@ -35,16 +35,16 @@ def client():
             User(
                 email="root@example.com",
                 password_hash=hash_password("super-admin-password-123"),
+            pin_hash=hash_password("123456"),
                 display_name="Root Admin",
                 role=UserRole.SUPER_ADMINISTRATOR,
-                is_email_verified=True,
             ),
             User(
                 email="member@example.com",
                 password_hash=hash_password("member-password-12345"),
+            pin_hash=hash_password("123456"),
                 display_name="Community Member",
                 role=UserRole.USER,
-                is_email_verified=True,
             ),
         ])
         db.commit()
@@ -58,7 +58,7 @@ def client():
 def test_super_admin_can_change_non_super_admin_role(client):
     login = client.post(
         "/api/v1/auth/login",
-        json={"email": "root@example.com", "password": "super-admin-password-123"},
+        json={"identifier": "root@example.com", "pin": "123456"},
     )
     assert login.status_code == 200
 
@@ -74,7 +74,7 @@ def test_super_admin_can_change_non_super_admin_role(client):
 def test_super_admin_cannot_change_own_role(client):
     login = client.post(
         "/api/v1/auth/login",
-        json={"email": "root@example.com", "password": "super-admin-password-123"},
+        json={"identifier": "root@example.com", "pin": "123456"},
     )
     assert login.status_code == 200
 
@@ -90,11 +90,11 @@ def test_super_admin_suspension_revokes_existing_sessions(client):
     with TestClient(app) as member_client, TestClient(app) as admin_client:
         member_login = member_client.post(
             "/api/v1/auth/login",
-            json={"email": "member@example.com", "password": "member-password-12345"},
+            json={"identifier": "member@example.com", "pin": "123456"},
         )
         admin_login = admin_client.post(
             "/api/v1/auth/login",
-            json={"email": "root@example.com", "password": "super-admin-password-123"},
+            json={"identifier": "root@example.com", "pin": "123456"},
         )
         assert member_login.status_code == 200
         assert admin_login.status_code == 200
