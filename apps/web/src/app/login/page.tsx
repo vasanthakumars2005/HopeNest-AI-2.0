@@ -6,9 +6,11 @@ import Link from "next/link";
 const API_BASE = "/api/v1";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [identifier, setIdentifier] = useState("");
+  const [pin, setPin] = useState("");
+  const [legacyPassword, setLegacyPassword] = useState("");
+  const [legacyMode, setLegacyMode] = useState(false);
+  
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -17,11 +19,11 @@ export default function LoginPage() {
     setBusy(true);
     setMessage("");
     try {
-      const response = await fetch(`${API_BASE}/auth/login`, {
+      const response = await fetch(`${API_BASE}/auth/${legacyMode ? "pin/upgrade" : "login"}`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(legacyMode ? { identifier, current_password: legacyPassword, pin } : { identifier, pin }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail ?? "Unable to sign in.");
@@ -73,31 +75,22 @@ export default function LoginPage() {
               <div className="login-icon">✳</div>
               <div className="eyebrow">YOUR SPACE IS READY</div>
               <h2>Sign in to<br />HopeNest.</h2>
-              <p>Continue your journey with a community built around possibility.</p>
+              <p>Use your email or phone number and six-digit PIN. No verification code or waiting.</p>
             </div>
 
             <form onSubmit={submit} className="login-form">
-              <label htmlFor="email">EMAIL ADDRESS</label>
-              <div className="login-input-wrap">
-                <span aria-hidden="true">✉</span>
-                <input id="email" type="email" autoComplete="email" placeholder="you@example.com" required value={email} onChange={(event) => setEmail(event.target.value)} />
-              </div>
-
-              <div className="login-password-label">
-                <label htmlFor="password">PASSWORD</label>
-                <Link href="/forgot-password">Forgot password?</Link>
-              </div>
-              <div className="login-input-wrap">
-                <span aria-hidden="true">⌑</span>
-                <input id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" required value={password} onChange={(event) => setPassword(event.target.value)} />
-                <button className="login-show-password" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "HIDE" : "SHOW"}</button>
-              </div>
-
+              <label htmlFor="identifier">EMAIL ADDRESS OR PHONE NUMBER</label>
+              <div className="login-input-wrap"><span aria-hidden="true">✉</span><input id="identifier" type="text" autoComplete="username" placeholder="you@example.com or +91 98765 43210" required value={identifier} onChange={event => setIdentifier(event.target.value)} /></div>
+              {legacyMode && <>
+                <label htmlFor="legacy-password">CURRENT PASSWORD (ONE-TIME SETUP)</label>
+                <div className="login-input-wrap"><span aria-hidden="true">⌑</span><input id="legacy-password" type="password" autoComplete="current-password" placeholder="Your previous password" required value={legacyPassword} onChange={event => setLegacyPassword(event.target.value)} /></div>
+              </>}
+              <label htmlFor="login-pin">{legacyMode ? "CREATE YOUR SIX-DIGIT PIN" : "SIX-DIGIT PIN"}</label>
+              <div className="login-input-wrap"><span aria-hidden="true">⌑</span><input id="login-pin" type="password" inputMode="numeric" autoComplete="current-password" placeholder="Enter six digits" required minLength={6} maxLength={6} pattern="[0-9]{6}" value={pin} onChange={event => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))} /></div>
               {message && <p className="form-message login-error" role="alert">{message}</p>}
-              <button className="login-submit" type="submit" disabled={busy}>
-                <span>{busy ? "Signing you in…" : "Sign in to your account"}</span><b aria-hidden="true">↗</b>
-              </button>
+              <button className="login-submit" type="submit" disabled={busy}><span>{busy ? "Please wait…" : legacyMode ? "Activate PIN and sign in" : "Sign in to HopeNest"}</span><b aria-hidden="true">↗</b></button>
             </form>
+            <button type="button" className="login-create-account" onClick={() => { setLegacyMode(value => !value); setMessage(""); }}>{legacyMode ? "Back to PIN sign in" : "Existing account? Set up your six-digit PIN"}</button>
 
             <div className="login-divider"><span>NEW TO THE COMMUNITY?</span></div>
             <Link className="login-create-account" href="/register">Create your HopeNest account <span>→</span></Link>
