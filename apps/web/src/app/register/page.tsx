@@ -44,13 +44,13 @@ export default function RegisterPage() {
         <section className="console-auth-aside">
           <div className="console-aside-orb orb-one" /><div className="console-aside-orb orb-two" />
           <div className="console-aside-content">
-            <div className="console-aside-label"><span /> HOPE BEGINS WITH A CONNECTION</div>
-            <h1>Make room<br />for <em>what's next.</em></h1>
-            <p>Create your HopeNest account and bring support, resources and new opportunities a little closer.</p>
+            <div className="console-aside-label"><span /> WELCOME TO YOUR HOPE NEST</div>
+            <h1>A place to<br /><em>begin again.</em></h1>
+            <p>One simple account brings trusted support, useful resources and new possibilities a little closer.</p>
             <div className="console-feature-list">
-              <div><span className="console-feature-icon">⌘</span><p><strong>One place to begin</strong><small>Keep your journey and opportunities together.</small></p></div>
-              <div><span className="console-feature-icon">↗</span><p><strong>Discover what’s possible</strong><small>Explore trusted support and useful resources.</small></p></div>
-              <div><span className="console-feature-icon">◇</span><p><strong>Built around people</strong><small>A thoughtful space for community progress.</small></p></div>
+              <div><span className="console-feature-icon">⌂</span><p><strong>A welcoming home</strong><small>Your journey begins in one thoughtful place.</small></p></div>
+              <div><span className="console-feature-icon">✧</span><p><strong>Room to grow</strong><small>Explore support, learning and opportunities.</small></p></div>
+              <div><span className="console-feature-icon">♡</span><p><strong>People come first</strong><small>Move forward at a pace that feels right.</small></p></div>
             </div>
           </div>
           <div className="console-aside-bottom"><span>HOPE NEST / COMMUNITY PLATFORM</span><span>EST. 2026</span></div>
