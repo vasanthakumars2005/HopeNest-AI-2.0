@@ -170,3 +170,11 @@ footer p { margin: 0; color: #849087; font-size: 10px; }
 .review-submit { align-self: end; border: 0; cursor: pointer; }
 .review-submit:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 620px) { .review-content { padding: 25px 6% 55px; } .review-form { grid-template-columns: 1fr; } }
+
+.profile-edit-form { margin: 18px 0; }
+.profile-edit-form label { display: block; margin-bottom: 7px; color: #53675a; font-size: 10px; font-weight: 700; }
+.profile-edit-form input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid #dce4dc; border-radius: 5px; font: inherit; font-size: 12px; }
+.profile-actions { display: flex; gap: 10px; margin-top: 12px; }
+.profile-actions button, .profile-edit { padding: 11px 15px; border-radius: 5px; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.secondary-button { border: 1px solid #d5dfd6; background: #fff; color: #486154; }
+.profile-edit { width: 100%; margin: 6px 0 10px; }
