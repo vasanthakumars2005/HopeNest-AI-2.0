@@ -23,7 +23,7 @@ from app.models.audit import AuditEvent
 from app.models.session import UserSession
 from app.models.user import User, UserRole
 from app.schemas.auth import (
-    LoginRequest, PasswordChangeRequest, ProfileUpdateRequest, RegisterRequest, UserResponse,
+    LoginRequest, PasswordChangeRequest, ProfileUpdateRequest, RegisterRequest, SessionResponse, UserResponse,
 )
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
@@ -131,6 +131,69 @@ def me(current_user: User = Depends(get_current_user)) -> User:
     return current_user
 
 
+
+
+
+@router.get("/sessions", response_model=list[SessionResponse])
+def list_sessions(
+    session_token: str | None = Cookie(default=None, alias=SESSION_COOKIE_NAME),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    now = datetime.now(timezone.utc)
+    sessions = db.scalars(
+        select(UserSession).where(
+            UserSession.user_id == current_user.id,
+            UserSession.revoked_at.is_(None),
+            UserSession.expires_at > now,
+        ).order_by(UserSession.created_at.desc())
+    ).all()
+    current_digest = digest_session_token(session_token or "")
+    return [
+        {
+            "id": session.id,
+            "created_at": session.created_at,
+            "expires_at": session.expires_at,
+            "is_current": session.token_hash == current_digest,
+        }
+        for session in sessions
+    ]
+
+
+@router.post("/sessions/{session_id}/revoke", status_code=status.HTTP_204_NO_CONTENT)
+def revoke_session(
+    session_id: int,
+    response: Response,
+    session_token: str | None = Cookie(default=None, alias=SESSION_COOKIE_NAME),
+    current_user: User = Depends(get_current_user),
+    _csrf: None = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> Response:
+    record = db.scalar(
+        select(UserSession).where(
+            UserSession.id == session_id,
+            UserSession.user_id == current_user.id,
+            UserSession.revoked_at.is_(None),
+        )
+    )
+    if record is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Active session not found.")
+
+    is_current = record.token_hash == digest_session_token(session_token or "")
+    record.revoked_at = datetime.now(timezone.utc)
+    db.add(AuditEvent(
+        actor_user_id=current_user.id,
+        action="account.session_revoked",
+        entity_type="user_session",
+        entity_id=str(record.id),
+        event_data={"current_session": is_current},
+    ))
+    db.commit()
+    if is_current:
+        response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", httponly=True, samesite="lax")
+        response.delete_cookie(key=CSRF_COOKIE_NAME, path="/", samesite="lax")
+    response.status_code = status.HTTP_204_NO_CONTENT
+    return response
 
 
 @router.post("/password")
