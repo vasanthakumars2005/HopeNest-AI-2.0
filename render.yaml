@@ -1,0 +1,58 @@
+services:
+  - type: pserv
+    name: hopenest-ai-staging-api
+    runtime: docker
+    region: singapore
+    plan: 0.5c-512mb
+    rootDir: services/api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /ready
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hopenest-ai-staging-db
+          property: connectionString
+      - key: ALLOWED_ORIGINS
+        value: '["https://hopenest-ai-staging.onrender.com"]'
+      - key: FRONTEND_BASE_URL
+        value: https://hopenest-ai-staging.onrender.com
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
+      - key: SMTP_STARTTLS
+        value: "true"
+
+  - type: web
+    name: hopenest-ai-staging
+    runtime: docker
+    region: singapore
+    plan: free
+    rootDir: apps/web
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: API_INTERNAL_URL
+        fromService:
+          name: hopenest-ai-staging-api
+          type: pserv
+          property: hostport
+      - key: STAGING_BASIC_AUTH_USER
+        sync: false
+      - key: STAGING_BASIC_AUTH_PASSWORD
+        sync: false
+
+databases:
+  - name: hopenest-ai-staging-db
+    plan: free
+    region: singapore
+    databaseName: hopenest_staging
+    ipAllowList: []
