@@ -9,7 +9,7 @@ async function proxy(request: NextRequest, context: Context) {
   const upstream = process.env.API_INTERNAL_URL;
   if (!upstream) return new Response("API service is not configured.", { status: 503 });
   const { path } = await context.params;
-  const target = `http://${upstream.replace(/^https?:\\/\\//, "").replace(/\\/$/, "")}/api/v1/${path.map(encodeURIComponent).join("/")}${request.nextUrl.search}`;
+  const target = `http://${upstream.replace(/^https?:\/\//, "").replace(/\/$/, "")}/api/v1/${path.map(encodeURIComponent).join("/")}${request.nextUrl.search}`;
   const headers = new Headers();
   for (const key of ["accept", "content-type", "cookie", "x-csrf-token", "authorization"]) {
     const value = request.headers.get(key);
