@@ -12,7 +12,6 @@ type User = {
   display_name: string;
   role: string;
   is_active: boolean;
-  is_email_verified: boolean;
 };
 
 function csrfToken() {
@@ -73,7 +72,7 @@ function UserRow({ user, currentUserId }: { user: User; currentUserId: number })
       <div className="admin-user-identity">
         <strong>{user.display_name}</strong>
         <span>{user.email}</span>
-        <small>{user.is_email_verified ? "Email verified" : "Email pending"} · {active ? "Active" : "Suspended"}</small>
+        <small>{active ? "Active" : "Suspended"}</small>
       </div>
       <div className="admin-role-controls">
         {canEdit ? (
