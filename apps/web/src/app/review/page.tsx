@@ -64,6 +64,7 @@ function ReviewCard({ item, onComplete }: { item: ReviewItem; onComplete: (id: n
           <option value="verified">Verify</option>
           <option value="pending_review">Keep pending</option>
           <option value="rejected">Reject</option>
+          <option value="expired">Mark expired</option>
         </select>
         <label htmlFor={`notes-${item.id}`}>Review notes</label>
         <textarea id={`notes-${item.id}`} value={notes} onChange={event => setNotes(event.target.value)} minLength={10} maxLength={5000} required placeholder="Explain what you checked and why…" />
