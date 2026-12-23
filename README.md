@@ -69,7 +69,7 @@ API routes are documented in [`services/api/README.md`](services/api/README.md).
 
 ## Environment
 
-Copy the example environment file when configuring local services. Never commit real credentials, tokens, private keys, or production secrets.
+Copy `services/api/.env.example` to `services/api/.env` and `apps/web/.env.example` to `apps/web/.env.local`. For local PostgreSQL, keep the database password aligned with the value in `compose.yaml`. Never commit real credentials, tokens, private keys, or production secrets.
 
 ## Product and safety principles
 
