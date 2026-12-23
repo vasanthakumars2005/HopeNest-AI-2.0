@@ -88,6 +88,11 @@ def update_user_status(
     target = db.get(User, user_id)
     if target is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+    if target.role == UserRole.SUPER_ADMINISTRATOR and actor.role != UserRole.SUPER_ADMINISTRATOR:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only a super administrator can change this account status.",
+        )
 
     target.is_active = payload.is_active
     if not payload.is_active:
