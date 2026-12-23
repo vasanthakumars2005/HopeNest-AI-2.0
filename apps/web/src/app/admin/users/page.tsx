@@ -39,7 +39,7 @@ function UserRow({ user, currentUserId }: { user: User; currentUserId: number })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail ?? "Role update failed.");
-      setMessage("Saved");
+      setMessage("Role saved");
     } catch (reason) {
       setMessage(reason instanceof Error ? reason.message : "Role update failed.");
     } finally {
@@ -47,16 +47,42 @@ function UserRow({ user, currentUserId }: { user: User; currentUserId: number })
     }
   }
 
+  async function toggleStatus() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(`${API}/admin/users/${user.id}/status`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
+        body: JSON.stringify({ is_active: !active }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail ?? "Account status update failed.");
+      setActive(Boolean(data.is_active));
+      setMessage("Status saved");
+    } catch (reason) {
+      setMessage(reason instanceof Error ? reason.message : "Account status update failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <article className="admin-user-row">
-      <div className="admin-user-identity"><strong>{user.display_name}</strong><span>{user.email}</span><small>{user.is_email_verified ? "Email verified" : "Email pending"} · {active ? "Active" : "Suspended"}</small></div>
+      <div className="admin-user-identity">
+        <strong>{user.display_name}</strong>
+        <span>{user.email}</span>
+        <small>{user.is_email_verified ? "Email verified" : "Email pending"} · {active ? "Active" : "Suspended"}</small>
+      </div>
       <div className="admin-role-controls">
         {canEdit ? (
           <>
             <select aria-label={`Role for ${user.email}`} value={role} onChange={event => setRole(event.target.value)}>
               {roles.map(value => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
             </select>
-            <button className="secondary-button" onClick={save} disabled={busy || role === user.role}>{busy ? "Saving…" : "Save role"}</button>\n            <button className="secondary-button" onClick={toggleStatus} disabled={busy}>{active ? "Suspend" : "Reactivate"}</button>
+            <button className="secondary-button" onClick={save} disabled={busy || role === user.role}>{busy ? "Saving…" : "Save role"}</button>
+            <button className="secondary-button" onClick={toggleStatus} disabled={busy}>{active ? "Suspend" : "Reactivate"}</button>
           </>
         ) : <span className="admin-role-label">{user.role.replaceAll("_", " ")}</span>}
         {message && <small role="status">{message}</small>}
