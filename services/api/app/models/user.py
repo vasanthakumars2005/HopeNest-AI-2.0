@@ -26,7 +26,6 @@ class User(Base):
         Enum(UserRole, native_enum=False, values_callable=lambda enum_cls: [item.value for item in enum_cls]), default=UserRole.USER, nullable=False
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    is_email_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
