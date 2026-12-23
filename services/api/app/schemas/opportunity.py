@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
@@ -39,6 +39,13 @@ class OpportunityCreateRequest(BaseModel):
     source_url: HttpUrl
     expires_at: datetime | None = None
     source_type: str = Field(default="official", pattern="^(official|government|education|employer|community|other)$")
+
+    @field_validator("expires_at")
+    @classmethod
+    def normalize_expiry_timezone(cls, value: datetime | None) -> datetime | None:
+        if value is not None and value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value
 
     @field_validator("title", "summary", "category", "source_name", mode="before")
     @classmethod
