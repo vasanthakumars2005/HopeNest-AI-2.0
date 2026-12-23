@@ -1,0 +1,75 @@
+"""Initial HopeNest data model."""
+
+from alembic import op
+import sqlalchemy as sa
+
+revision = "0001_initial"
+down_revision = None
+branch_labels = None
+depends_on = None
+
+
+def upgrade() -> None:
+    op.create_table(
+        "users",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("email", sa.String(length=320), nullable=False),
+        sa.Column("password_hash", sa.String(length=255), nullable=False),
+        sa.Column("display_name", sa.String(length=80), nullable=False),
+        sa.Column("role", sa.Enum(
+            "user", "moderator", "verification_team", "administrator",
+            "super_administrator", name="userrole", native_enum=False
+        ), nullable=False),
+        sa.Column("is_active", sa.Boolean(), nullable=False, server_default=sa.true()),
+        sa.Column("is_email_verified", sa.Boolean(), nullable=False, server_default=sa.false()),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+    )
+    op.create_index("ix_users_id", "users", ["id"])
+    op.create_index("ix_users_email", "users", ["email"], unique=True)
+
+    op.create_table(
+        "opportunity_sources",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("name", sa.String(length=160), nullable=False),
+        sa.Column("canonical_url", sa.String(length=2048), nullable=False),
+        sa.Column("source_type", sa.String(length=60), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+    )
+    op.create_index("ix_opportunity_sources_id", "opportunity_sources", ["id"])
+    op.create_index(
+        "ix_opportunity_sources_canonical_url", "opportunity_sources",
+        ["canonical_url"], unique=True
+    )
+
+    op.create_table(
+        "opportunities",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("title", sa.String(length=180), nullable=False),
+        sa.Column("summary", sa.Text(), nullable=False),
+        sa.Column("category", sa.String(length=80), nullable=False),
+        sa.Column("status", sa.Enum(
+            "unreviewed", "pending_review", "verified", "expired", "rejected",
+            name="opportunitystatus", native_enum=False
+        ), nullable=False),
+        sa.Column("source_id", sa.Integer(), sa.ForeignKey("opportunity_sources.id"), nullable=False),
+        sa.Column("discovered_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("last_checked_at", sa.DateTime(timezone=True), nullable=True),
+    )
+    op.create_index("ix_opportunities_id", "opportunities", ["id"])
+    op.create_index("ix_opportunities_title", "opportunities", ["title"])
+    op.create_index("ix_opportunities_category", "opportunities", ["category"])
+    op.create_index("ix_opportunities_status", "opportunities", ["status"])
+
+
+def downgrade() -> None:
+    op.drop_index("ix_opportunities_status", table_name="opportunities")
+    op.drop_index("ix_opportunities_category", table_name="opportunities")
+    op.drop_index("ix_opportunities_title", table_name="opportunities")
+    op.drop_index("ix_opportunities_id", table_name="opportunities")
+    op.drop_table("opportunities")
+    op.drop_index("ix_opportunity_sources_canonical_url", table_name="opportunity_sources")
+    op.drop_index("ix_opportunity_sources_id", table_name="opportunity_sources")
+    op.drop_table("opportunity_sources")
+    op.drop_index("ix_users_email", table_name="users")
+    op.drop_index("ix_users_id", table_name="users")
+    op.drop_table("users")
