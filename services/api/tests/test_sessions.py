@@ -102,8 +102,6 @@ def test_profile_update_requires_csrf_and_changes_display_name(client):
 
 
 def test_password_change_revokes_other_sessions(client):
-    from fastapi.testclient import TestClient
-
     with TestClient(app) as first_client, TestClient(app) as second_client:
         first_login = first_client.post(
             "/api/v1/auth/login",
