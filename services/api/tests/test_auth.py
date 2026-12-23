@@ -96,3 +96,78 @@ def test_registration_rejects_blank_display_name(client):
         },
     )
     assert response.status_code == 422
+
+
+def test_email_verification_token_is_single_use(client):
+    from app.core.account_tokens import EMAIL_VERIFICATION_LIFETIME, issue_account_token
+    from app.models.account_token import AccountTokenPurpose
+    from app.models.user import User
+
+    client.post("/api/v1/auth/register", json={
+        "email": "verify@example.com",
+        "password": "a-very-strong-test-password",
+        "display_name": "Verify User",
+    })
+    with TestingSessionLocal() as db:
+        user = db.query(User).filter_by(email="verify@example.com").one()
+        token = issue_account_token(
+            db,
+            user_id=user.id,
+            purpose=AccountTokenPurpose.EMAIL_VERIFICATION,
+            lifetime=EMAIL_VERIFICATION_LIFETIME,
+        )
+        db.commit()
+
+    first = client.post("/api/v1/auth/verify-email", json={"token": token})
+    second = client.post("/api/v1/auth/verify-email", json={"token": token})
+    assert first.status_code == 200
+    assert second.status_code == 400
+
+    with TestingSessionLocal() as db:
+        user = db.query(User).filter_by(email="verify@example.com").one()
+        assert user.is_email_verified is True
+
+
+def test_password_reset_changes_password_and_consumes_token(client):
+    from app.core.account_tokens import PASSWORD_RESET_LIFETIME, issue_account_token
+    from app.core.security import verify_password
+    from app.models.account_token import AccountTokenPurpose
+    from app.models.user import User
+
+    client.post("/api/v1/auth/register", json={
+        "email": "reset@example.com",
+        "password": "a-very-strong-test-password",
+        "display_name": "Reset User",
+    })
+    with TestingSessionLocal() as db:
+        user = db.query(User).filter_by(email="reset@example.com").one()
+        token = issue_account_token(
+            db,
+            user_id=user.id,
+            purpose=AccountTokenPurpose.PASSWORD_RESET,
+            lifetime=PASSWORD_RESET_LIFETIME,
+        )
+        db.commit()
+
+    response = client.post("/api/v1/auth/password/reset", json={
+        "token": token,
+        "new_password": "a-different-strong-password",
+    })
+    assert response.status_code == 200
+    assert client.post("/api/v1/auth/password/reset", json={
+        "token": token,
+        "new_password": "another-strong-password",
+    }).status_code == 400
+
+    with TestingSessionLocal() as db:
+        user = db.query(User).filter_by(email="reset@example.com").one()
+        assert verify_password("a-different-strong-password", user.password_hash)
+
+
+def test_password_forgot_response_does_not_disclose_account_existence(client):
+    response = client.post(
+        "/api/v1/auth/password/forgot",
+        json={"email": "unknown@example.com"},
+    )
+    assert response.status_code == 202
+    assert "If an active account matches" in response.json()["message"]
