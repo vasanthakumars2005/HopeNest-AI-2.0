@@ -29,7 +29,7 @@
 - [x] Initial verified-only public catalogue endpoint
 - [x] Expiry dates and automatic exclusion of expired listings
 - [x] Basic text search and category filters
-- [ ] Opportunity detail pages
+- [x] Verified opportunity detail pages
 - [x] Source attribution and freshness fields
 - [x] Expiry handling
 - [ ] Duplicate opportunity detection
