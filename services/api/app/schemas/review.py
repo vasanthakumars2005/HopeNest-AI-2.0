@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, HttpUrl, Field, model_validator
 
 
 class OpportunityReviewCreate(BaseModel):
-    decision: Literal["pending_review", "verified", "rejected"]
+    decision: Literal["pending_review", "verified", "rejected", "expired"]
     notes: str = Field(min_length=10, max_length=5000)
     evidence_url: HttpUrl | None = None
 
