@@ -8,7 +8,6 @@ from app.db.base import Base
 
 
 class AccountTokenPurpose(str, enum.Enum):
-    EMAIL_VERIFICATION = "email_verification"
     PASSWORD_RESET = "password_reset"
 
 
