@@ -27,6 +27,7 @@
 - [x] Opportunity and source data model
 - [x] Permission-protected admin opportunity intake
 - [x] Initial verified-only public catalogue endpoint
+- [x] Expiry dates and automatic exclusion of expired listings
 - [ ] Search, filters and detail pages
 - [ ] Source attribution and freshness indicators
 - [ ] Expiry and duplicate handling
