@@ -23,7 +23,7 @@ class Opportunity(Base):
     summary: Mapped[str] = mapped_column(Text, nullable=False)
     category: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
     status: Mapped[OpportunityStatus] = mapped_column(
-        Enum(OpportunityStatus, native_enum=False),
+        Enum(OpportunityStatus, native_enum=False, values_callable=lambda enum_cls: [item.value for item in enum_cls]),
         default=OpportunityStatus.UNREVIEWED,
         nullable=False,
         index=True,
