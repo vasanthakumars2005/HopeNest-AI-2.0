@@ -142,7 +142,7 @@ def forgot_password(payload: EmailAddressRequest, db: Session = Depends(get_db))
 
 
 @router.post("/password/reset")
-def reset_password(payload: PasswordResetRequest, db: Session = Depends(get_db)) -> dict[str, str]:
+def reset_password(payload: PasswordResetRequest, db: Session = Depends(get_db)) -> dict[str, str | int]:
     token = consume_account_token(db, raw_token=payload.token, purpose=AccountTokenPurpose.PASSWORD_RESET)
     if token is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This reset link is invalid or expired.")
