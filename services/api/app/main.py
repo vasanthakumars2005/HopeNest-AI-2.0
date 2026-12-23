@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.auth import router as auth_router
+
 app = FastAPI(
     title="HopeNest AI 2.0 API",
     description="API foundation for trusted community support and opportunity discovery.",
@@ -15,6 +17,8 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Content-Type", "Authorization", "X-CSRF-Token"],
 )
+
+app.include_router(auth_router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["system"])
