@@ -36,6 +36,7 @@ def client():
             password_hash=hash_password("content-admin-password-123"),
             display_name="Content Administrator",
             role=UserRole.ADMINISTRATOR,
+                is_email_verified=True,
         ))
         db.commit()
 
