@@ -56,3 +56,10 @@ class PasswordChangeRequest(BaseModel):
         if current and value == current:
             raise ValueError("The new password must be different from the current password.")
         return value
+
+
+class SessionResponse(BaseModel):
+    id: int
+    created_at: datetime
+    expires_at: datetime
+    is_current: bool
