@@ -28,7 +28,8 @@
 - [x] Evidence submission and permission-protected review endpoint
 - [x] Human verification decision updates opportunity status
 - [x] Audit and review-history persistence models
-- [ ] Reviewer queue UI and full audit administration
+- [x] Reviewer queue UI
+- [ ] Full audit administration and immutable database enforcement
 - [ ] Reviewer history and appeal/reporting workflow
 - [ ] Scheduled source rechecks
 
