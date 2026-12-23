@@ -38,12 +38,14 @@ def client():
                 password_hash=hash_password("correct-horse-battery-staple"),
                 display_name="Audit Admin",
                 role=UserRole.ADMINISTRATOR,
+                is_email_verified=True,
             ),
             User(
                 email="audit-user@example.com",
                 password_hash=hash_password("correct-horse-battery-staple"),
                 display_name="Basic User",
                 role=UserRole.USER,
+                is_email_verified=True,
             ),
         ])
         db.flush()
