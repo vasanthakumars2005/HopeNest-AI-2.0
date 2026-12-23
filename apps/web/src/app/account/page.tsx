@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 
-const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
+const API = "/api/v1";
 
 type SavedOpportunity = { id: number; title: string; category: string; source_name: string; };
 type AccountSession = { id: number; created_at: string; expires_at: string; is_current: boolean; };
