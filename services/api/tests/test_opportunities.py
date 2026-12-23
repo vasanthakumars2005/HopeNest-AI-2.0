@@ -79,3 +79,11 @@ def test_public_list_supports_category_filter(client):
 
     assert response.status_code == 200
     assert len(response.json()) == 1
+
+
+def test_public_list_supports_text_search(client):
+    response = client.get("/api/v1/opportunities?q=Verified")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["title"] == "Verified programme"
