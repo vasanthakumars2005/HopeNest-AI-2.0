@@ -12,6 +12,7 @@ router = APIRouter(prefix="/opportunities", tags=["opportunities"])
 @router.get("", response_model=list[PublicOpportunityResponse])
 def list_verified_opportunities(
     category: str | None = Query(default=None, max_length=80),
+    q: str | None = Query(default=None, min_length=1, max_length=120),
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
@@ -27,6 +28,11 @@ def list_verified_opportunities(
     )
     if category:
         statement = statement.where(Opportunity.category == category.strip())
+    if q:
+        search = f"%{q.strip()}%"
+        statement = statement.where(
+            Opportunity.title.ilike(search) | Opportunity.summary.ilike(search)
+        )
 
     rows = db.execute(statement).all()
     return [
