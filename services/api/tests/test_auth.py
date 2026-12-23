@@ -54,7 +54,6 @@ def test_registration_hashes_password_and_assigns_basic_role(client):
     assert "password" not in data
     assert "password_hash" not in data
 
-    from app.db.session import SessionLocal
 
     with TestingSessionLocal() as db:
         from app.models.user import User
