@@ -96,3 +96,14 @@ def test_public_list_supports_text_search(client):
     assert response.status_code == 200
     assert len(response.json()) == 1
     assert response.json()[0]["title"] == "Verified programme"
+
+
+def test_public_detail_only_returns_verified_unexpired_opportunities(client):
+    verified = client.get("/api/v1/opportunities/id/1")
+    expired = client.get("/api/v1/opportunities/id/2")
+    unreviewed = client.get("/api/v1/opportunities/id/3")
+
+    assert verified.status_code == 200
+    assert verified.json()["title"] == "Verified programme"
+    assert expired.status_code == 404
+    assert unreviewed.status_code == 404
