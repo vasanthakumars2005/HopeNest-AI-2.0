@@ -25,6 +25,10 @@ export default function AccountPage() {
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState("");
   const [saving, setSaving] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [changingPassword, setChangingPassword] = useState(false);
 
   useEffect(() => {
     fetch(`${API}/auth/me`, { credentials: "include" })
@@ -60,6 +64,30 @@ export default function AccountPage() {
       setMessage(reason instanceof Error ? reason.message : "Profile update failed.");
     } finally {
       setSaving(false);
+    }
+  }
+
+
+  async function changePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setChangingPassword(true);
+    setPasswordMessage("");
+    try {
+      const response = await fetch(`${API}/auth/password`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": readCookie("hn_csrf") },
+        body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail ?? "Password update failed.");
+      setCurrentPassword("");
+      setNewPassword("");
+      setPasswordMessage("Password updated. Other active sessions have been signed out.");
+    } catch (reason) {
+      setPasswordMessage(reason instanceof Error ? reason.message : "Password update failed.");
+    } finally {
+      setChangingPassword(false);
     }
   }
 
@@ -102,6 +130,15 @@ export default function AccountPage() {
                 <div className="profile-actions"><button className="primary-button" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button><button type="button" className="secondary-button" onClick={() => { setEditing(false); setDraftName(account.display_name); }}>Cancel</button></div>
               </form>
             ) : <button className="secondary-button profile-edit" onClick={() => setEditing(true)}>Edit display name</button>}
+            <form className="profile-edit-form password-change-form" onSubmit={changePassword}>
+              <h2>Change password</h2>
+              <label htmlFor="current-password">Current password</label>
+              <input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} required />
+              <label htmlFor="new-password">New password</label>
+              <input id="new-password" type="password" autoComplete="new-password" minLength={12} maxLength={128} value={newPassword} onChange={event => setNewPassword(event.target.value)} required />
+              {passwordMessage && <p className="form-message" role="status">{passwordMessage}</p>}
+              <button className="secondary-button" disabled={changingPassword}>{changingPassword ? "Updating…" : "Update password"}</button>
+            </form>
             {!editing && <button className="primary-button auth-submit" onClick={signOut}>Sign out</button>}
           </>
         ) : <p className="form-message" role="status">{message} <Link href="/login">Sign in</Link></p>}
