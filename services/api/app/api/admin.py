@@ -10,7 +10,7 @@ from app.db.session import get_db
 from app.models.audit import AuditEvent
 from app.models.opportunity import Opportunity, OpportunitySource, OpportunityStatus
 from app.models.session import UserSession
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.auth import AccountStatusUpdateRequest, RoleUpdateRequest, UserResponse
 from app.schemas.opportunity import OpportunityCreateRequest, OpportunityCreatedResponse
 
