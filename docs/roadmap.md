@@ -22,7 +22,8 @@
 - [x] One-time super-admin bootstrap command
 - [x] Audit events for account and review actions
 - [x] Basic self-service session listing and revocation
-- [ ] MFA and full audit controls
+- [ ] MFA and immutable audit-log retention controls
+- [x] Permission-protected, paginated audit-event API with action/entity filters and access-control tests
 
 ## Phase 3 — Opportunity catalogue
 - [x] Opportunity and source data model
@@ -41,7 +42,8 @@
 - [x] Human verification decision updates opportunity status
 - [x] Audit and review-history persistence models
 - [x] Reviewer queue UI
-- [ ] Full audit administration and immutable database enforcement
+- [x] Read-only administrator audit-event API
+- [ ] Audit dashboard UI and immutable database enforcement
 - [ ] Reviewer history and appeal/reporting workflow
 - [ ] Scheduled source rechecks
 
@@ -60,4 +62,4 @@
 
 ## Current implementation snapshot
 
-The repository now includes the web landing page, registration/sign-in/account screens, FastAPI service, user/session models, role policy, opportunity/source models, initial migration and a CI workflow. Automated CI completion has not yet been confirmed. Email verification, password recovery, MFA, full audit administration, reviewer appeals, automated source ingestion and production deployment are not implemented yet.
+The repository now includes the web landing page, registration/sign-in/account screens, FastAPI service, user/session models, role policy, opportunity/source models, initial migration and a CI workflow. Automated CI completion has not yet been confirmed. Email verification, password recovery, MFA, audit dashboard UI and immutable retention controls, reviewer appeals, automated source ingestion and production deployment are not implemented yet.
