@@ -1,12 +1,26 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+import secrets
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.security import hash_password
+from app.core.config import get_settings
+from app.core.security import hash_password, verify_password
+from app.core.session_security import (
+    CSRF_COOKIE_NAME,
+    SESSION_COOKIE_NAME,
+    SESSION_LIFETIME,
+    digest_session_token,
+    generate_csrf_token,
+    generate_session_token,
+    get_current_user,
+)
 from app.db.session import get_db
+from app.models.session import UserSession
 from app.models.user import User, UserRole
-from app.schemas.auth import RegisterRequest, UserResponse
+from app.schemas.auth import LoginRequest, RegisterRequest, UserResponse
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
@@ -44,3 +58,80 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
         ) from None
     db.refresh(user)
     return user
+
+
+@router.post("/login", response_model=UserResponse)
+def login(
+    payload: LoginRequest,
+    response: Response,
+    db: Session = Depends(get_db),
+) -> User:
+    normalized_email = str(payload.email).strip().lower()
+    user = db.scalar(select(User).where(User.email == normalized_email))
+    if user is None or not verify_password(payload.password, user.password_hash) or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Email or password is incorrect.",
+        )
+
+    raw_token = generate_session_token()
+    csrf_token = generate_csrf_token()
+    now = datetime.now(timezone.utc)
+    session = UserSession(
+        user_id=user.id,
+        token_hash=digest_session_token(raw_token),
+        expires_at=now + SESSION_LIFETIME,
+    )
+    db.add(session)
+    db.commit()
+
+    secure_cookie = get_settings().app_env.lower() not in {"development", "test"}
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=raw_token,
+        httponly=True,
+        secure=secure_cookie,
+        samesite="lax",
+        max_age=int(SESSION_LIFETIME.total_seconds()),
+        path="/",
+    )
+    response.set_cookie(
+        key=CSRF_COOKIE_NAME,
+        value=csrf_token,
+        httponly=False,
+        secure=secure_cookie,
+        samesite="lax",
+        max_age=int(SESSION_LIFETIME.total_seconds()),
+        path="/",
+    )
+    return user
+
+
+@router.get("/me", response_model=UserResponse)
+def me(current_user: User = Depends(get_current_user)) -> User:
+    return current_user
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(
+    response: Response,
+    session_token: str | None = Cookie(default=None, alias=SESSION_COOKIE_NAME),
+    csrf_cookie: str | None = Cookie(default=None, alias=CSRF_COOKIE_NAME),
+    csrf_header: str | None = Header(default=None, alias="X-CSRF-Token"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    if not csrf_cookie or not csrf_header or not secrets.compare_digest(csrf_cookie, csrf_header):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="CSRF validation failed.")
+
+    record = db.scalar(
+        select(UserSession).where(UserSession.token_hash == digest_session_token(session_token or ""))
+    )
+    if record is not None and record.user_id == current_user.id and record.revoked_at is None:
+        record.revoked_at = datetime.now(timezone.utc)
+        db.commit()
+
+    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", httponly=True, samesite="lax")
+    response.delete_cookie(key=CSRF_COOKIE_NAME, path="/", samesite="lax")
+    response.status_code = status.HTTP_204_NO_CONTENT
+    return response
