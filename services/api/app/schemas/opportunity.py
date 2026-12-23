@@ -53,3 +53,4 @@ class OpportunityCreatedResponse(BaseModel):
     status: str
     source_name: str
     source_url: HttpUrl
+    expires_at: datetime | None
