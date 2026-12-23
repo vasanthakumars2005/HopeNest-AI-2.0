@@ -7,16 +7,19 @@ from app.api.opportunities import router as opportunities_router
 from app.api.reviews import router as reviews_router
 from app.core.config import get_settings
 
+settings = get_settings()
 app = FastAPI(
     title="HopeNest AI 2.0 API",
     description="API foundation for trusted community support and opportunity discovery.",
     version="0.1.0",
+    docs_url=None if settings.app_env.lower() == "production" else "/docs",
+    redoc_url=None if settings.app_env.lower() == "production" else "/redoc",
 )
 
 # Local development origins only. Configure an explicit production allowlist before deployment.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=get_settings().allowed_origins,
+    allow_origins=settings.allowed_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Content-Type", "Authorization", "X-CSRF-Token"],
@@ -46,6 +49,6 @@ async def add_security_headers(request, call_next):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-    if get_settings().app_env.lower() == "production":
+    if settings.app_env.lower() == "production":
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
