@@ -46,31 +46,25 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
             detail="An account with this email already exists.",
         )
 
+    # Email verification is intentionally disabled for the initial public launch.
+    # Accounts are active and can sign in immediately after registration.
     user = User(
         email=normalized_email,
         password_hash=hash_password(payload.password),
         display_name=payload.display_name.strip(),
         role=UserRole.USER,
         is_active=True,
-        is_email_verified=False,
+        is_email_verified=True,
     )
-    verification_token = None
     try:
         db.add(user)
         db.flush()
-        if get_settings().email_delivery_enabled:
-            verification_token = issue_account_token(
-                db,
-                user_id=user.id,
-                purpose=AccountTokenPurpose.EMAIL_VERIFICATION,
-                lifetime=EMAIL_VERIFICATION_LIFETIME,
-            )
         db.add(AuditEvent(
             actor_user_id=user.id,
             action="account.registered",
             entity_type="user",
             entity_id=str(user.id),
-            event_data={},
+            event_data={"email_verification": "disabled"},
         ))
         db.commit()
     except IntegrityError:
@@ -80,23 +74,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
             detail="An account with this email already exists.",
         ) from None
     db.refresh(user)
-    if verification_token:
-        _send_account_link(user, purpose=AccountTokenPurpose.EMAIL_VERIFICATION, raw_token=verification_token)
     return user
-
-
-def _send_account_link(user: User, *, purpose: AccountTokenPurpose, raw_token: str) -> None:
-    settings = get_settings()
-    path = "verify-email" if purpose == AccountTokenPurpose.EMAIL_VERIFICATION else "reset-password"
-    subject = "Verify your HopeNest email" if purpose == AccountTokenPurpose.EMAIL_VERIFICATION else "Reset your HopeNest password"
-    action = "verify your email address" if purpose == AccountTokenPurpose.EMAIL_VERIFICATION else "reset your password"
-    url = f"{settings.frontend_base_url.rstrip('/')}/{path}?token={raw_token}"
-    send_account_email(
-        recipient=user.email,
-        subject=subject,
-        body=f"Hello {user.display_name},\n\nUse this secure link to {action}:\n{url}\n\n"
-        "If you did not request this, you can ignore this email.\n",
-    )
 
 
 @router.post("/verify-email")
@@ -115,20 +93,8 @@ def verify_email(payload: AccountTokenRequest, db: Session = Depends(get_db)) ->
 
 @router.post("/resend-verification", status_code=status.HTTP_202_ACCEPTED)
 def resend_verification(payload: EmailAddressRequest, db: Session = Depends(get_db)) -> dict[str, str]:
-    user = db.scalar(select(User).where(User.email == str(payload.email).lower(), User.is_active.is_(True)))
-    if user is not None and not user.is_email_verified and get_settings().email_delivery_enabled:
-        pending = db.scalars(select(AccountToken).where(
-            AccountToken.user_id == user.id,
-            AccountToken.purpose == AccountTokenPurpose.EMAIL_VERIFICATION,
-            AccountToken.consumed_at.is_(None),
-        )).all()
-        now = datetime.now(timezone.utc)
-        for record in pending:
-            record.consumed_at = now
-        raw = issue_account_token(db, user_id=user.id, purpose=AccountTokenPurpose.EMAIL_VERIFICATION, lifetime=EMAIL_VERIFICATION_LIFETIME)
-        db.commit()
-        _send_account_link(user, purpose=AccountTokenPurpose.EMAIL_VERIFICATION, raw_token=raw)
-    return {"message": "If the account can receive a verification email, instructions will be sent."}
+    # Kept for backwards compatibility; verification is disabled for new registrations.
+    return {"message": "Email verification is currently disabled."}
 
 
 @router.post("/password/forgot", status_code=status.HTTP_202_ACCEPTED)
@@ -139,6 +105,20 @@ def forgot_password(payload: EmailAddressRequest, db: Session = Depends(get_db))
         db.commit()
         _send_account_link(user, purpose=AccountTokenPurpose.PASSWORD_RESET, raw_token=raw)
     return {"message": "If an active account matches that address, password reset instructions will be sent."}
+
+
+def _send_account_link(user: User, *, purpose: AccountTokenPurpose, raw_token: str) -> None:
+    settings = get_settings()
+    path = "reset-password"
+    subject = "Reset your HopeNest password"
+    action = "reset your password"
+    url = f"{settings.frontend_base_url.rstrip('/')}/{path}?token={raw_token}"
+    send_account_email(
+        recipient=user.email,
+        subject=subject,
+        body=f"Hello {user.display_name},\\n\\nUse this secure link to {action}:\\n{url}\\n\\n"
+        "If you did not request this, you can ignore this email.\\n",
+    )
 
 
 @router.post("/password/reset")
@@ -171,11 +151,6 @@ def login(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Email or password is incorrect.",
-        )
-    if not user.is_email_verified:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Please verify your email address before signing in.",
         )
 
     raw_token = generate_session_token()
@@ -221,9 +196,6 @@ def login(
 @router.get("/me", response_model=UserResponse)
 def me(current_user: User = Depends(get_current_user)) -> User:
     return current_user
-
-
-
 
 
 @router.get("/sessions", response_model=list[SessionResponse])
