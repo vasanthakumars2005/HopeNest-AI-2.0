@@ -36,16 +36,16 @@ def client():
             User(
                 email="audit-admin@example.com",
                 password_hash=hash_password("correct-horse-battery-staple"),
+            pin_hash=hash_password("123456"),
                 display_name="Audit Admin",
                 role=UserRole.ADMINISTRATOR,
-                is_email_verified=True,
             ),
             User(
                 email="audit-user@example.com",
                 password_hash=hash_password("correct-horse-battery-staple"),
+            pin_hash=hash_password("123456"),
                 display_name="Basic User",
                 role=UserRole.USER,
-                is_email_verified=True,
             ),
         ])
         db.flush()
@@ -67,7 +67,7 @@ def client():
 def test_administrator_can_filter_paginated_audit_events(client):
     login = client.post(
         "/api/v1/auth/login",
-        json={"email": "audit-admin@example.com", "password": "correct-horse-battery-staple"},
+        json={"identifier": "audit-admin@example.com", "pin": "123456"},
     )
     assert login.status_code == 200
 
@@ -84,7 +84,7 @@ def test_administrator_can_filter_paginated_audit_events(client):
 def test_regular_user_cannot_read_audit_events(client):
     login = client.post(
         "/api/v1/auth/login",
-        json={"email": "audit-user@example.com", "password": "correct-horse-battery-staple"},
+        json={"identifier": "audit-user@example.com", "pin": "123456"},
     )
     assert login.status_code == 200
 
