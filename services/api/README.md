@@ -24,7 +24,11 @@ Interactive API documentation is available at http://localhost:8000/docs.
 
 - `GET /health` — process health check.
 - `GET /ready` — database readiness check.
-- `POST /api/v1/auth/register` — create a basic user account.
+- `POST /api/v1/auth/register` — create a basic user account and send a verification email when SMTP is configured.
+- `POST /api/v1/auth/verify-email` — verify an account using a single-use email token.
+- `POST /api/v1/auth/resend-verification` — request another verification email without disclosing account existence.
+- `POST /api/v1/auth/password/forgot` — request a single-use password reset link.
+- `POST /api/v1/auth/password/reset` — reset a password and revoke active sessions.
 - `POST /api/v1/auth/login` — create an opaque server-side session.
 - `GET /api/v1/auth/me` — return the signed-in account.
 - `PATCH /api/v1/auth/me` — update the display name with CSRF protection.
@@ -52,7 +56,7 @@ After applying migrations, provision the first super administrator once from a s
 python scripts/bootstrap_super_admin.py
 ```
 
-The command refuses to run if a super administrator already exists or the email is already registered. It does not print the password. Remove the bootstrap secret from the environment immediately after use. The bootstrap account begins with email verification pending; complete the email-verification feature before production use.
+The command refuses to run if a super administrator already exists or the email is already registered. It does not print the password. Remove the bootstrap secret from the environment immediately after use. The bootstrap account begins with email verification pending; configure SMTP and complete email verification before production use.
 
 ## Checks
 
@@ -65,4 +69,4 @@ The health endpoint checks the API process only. It does not verify database, qu
 
 ## Security notes
 
-Session tokens are random opaque values; only SHA-256 token digests are stored in the database. Session cookies are HttpOnly and SameSite=Lax. Cookies are marked Secure outside development/test. Unsafe cookie-authenticated operations must validate the CSRF token. Configure HTTPS, a production origin allowlist, rate limiting, email verification, MFA for privileged roles and monitoring before production deployment.
+Session tokens are random opaque values; only SHA-256 token digests are stored in the database. Session cookies are HttpOnly and SameSite=Lax. Cookies are marked Secure outside development/test. Unsafe cookie-authenticated operations must validate the CSRF token. Configure HTTPS, a production origin allowlist, rate limiting, SMTP delivery, MFA for privileged roles and monitoring before production deployment.
