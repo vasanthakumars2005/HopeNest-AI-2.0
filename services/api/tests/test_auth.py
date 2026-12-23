@@ -60,8 +60,8 @@ def test_registration_hashes_pin_and_assigns_basic_role(client):
         from app.models.user import User
 
         user = db.query(User).filter_by(email="person@example.com").one()
-        assert user.password_hash != "a-very-strong-test-password"
-        assert verify_password("a-very-strong-test-password", user.password_hash)
+        assert user.pin_hash != "482619"
+        assert verify_password("482619", user.pin_hash)
 
 
 def test_registration_rejects_duplicate_email(client):
@@ -160,7 +160,42 @@ def test_registered_account_can_sign_in_without_email_verification(client):
         "display_name": "Pending User",
     })
     response = client.post("/api/v1/auth/login", json={
-        "email": "pending@example.com",
+        "identifier": "pending@example.com",
         "pin": "482619",
     })
     assert response.status_code == 200
+
+
+def test_phone_registration_and_pin_login(client):
+    created = client.post("/api/v1/auth/register", json={
+        "phone": "+91 98765 43210",
+        "pin": "650291",
+        "display_name": "Phone User",
+    })
+    assert created.status_code == 201
+    assert created.json()["phone"] == "+919876543210"
+    signed_in = client.post("/api/v1/auth/login", json={
+        "identifier": "+91 98765 43210",
+        "pin": "650291",
+    })
+    assert signed_in.status_code == 200
+    assert "hopenest_session" in signed_in.cookies
+
+
+def test_pin_lockout_after_five_failed_attempts(client):
+    client.post("/api/v1/auth/register", json={
+        "email": "locked@example.com",
+        "pin": "650291",
+        "display_name": "Locked User",
+    })
+    for _ in range(5):
+        failed = client.post("/api/v1/auth/login", json={
+            "identifier": "locked@example.com",
+            "pin": "000000",
+        })
+        assert failed.status_code == 401
+    blocked = client.post("/api/v1/auth/login", json={
+        "identifier": "locked@example.com",
+        "pin": "650291",
+    })
+    assert blocked.status_code == 429
