@@ -31,6 +31,7 @@ Interactive API documentation is available at http://localhost:8000/docs.
 - `GET /api/v1/opportunities` — list verified public opportunities only.
 - `GET /api/v1/opportunities/review-queue` — list unreviewed opportunities for authorized reviewers.
 - `POST /api/v1/opportunities/{id}/reviews` — submit a review decision; requires verification permission and evidence for verified decisions.
+- `PATCH /api/v1/admin/users/{id}/role` — manage non-super-admin roles; requires super-administrator permission and CSRF validation.
 
 ## Initial administrator setup
 
