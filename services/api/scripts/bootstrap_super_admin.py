@@ -45,7 +45,6 @@ def main() -> int:
             display_name=display_name,
             role=UserRole.SUPER_ADMINISTRATOR,
             is_active=True,
-            is_email_verified=False,
         )
         db.add(user)
         db.flush()
