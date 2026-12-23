@@ -37,7 +37,13 @@ Open http://localhost:3000.
 
 ### API
 
-Requirements: Python 3.11+.
+Requirements: Python 3.11+ and Docker Compose for the local PostgreSQL service.
+
+Start the database from the repository root:
+
+```bash
+docker compose up -d db
+```
 
 ```bash
 cd services/api
