@@ -21,6 +21,7 @@
 
 ## Phase 3 — Opportunity catalogue
 - [x] Opportunity and source data model
+- [x] Permission-protected admin opportunity intake
 - [x] Initial verified-only public catalogue endpoint
 - [ ] Search, filters and detail pages
 - [ ] Source attribution and freshness indicators
