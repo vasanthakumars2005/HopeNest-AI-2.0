@@ -49,10 +49,7 @@ def client():
 def test_admin_submits_unreviewed_opportunity(client):
     login = client.post(
         "/api/v1/auth/login",
-        json={
-            "email": "content-admin@example.com",
-            "password": "content-admin-password-123",
-        },
+        json={"identifier": "content-admin@example.com", "pin": "123456"},
     )
     assert login.status_code == 200
 
