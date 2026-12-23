@@ -49,6 +49,28 @@ export default function OpportunityDetailPage() {
       .catch(reason => setMessage(reason instanceof Error ? reason.message : "Opportunity unavailable."));
   }, [params.id]);
 
+  async function toggleSaved() {
+    if (!item) return;
+    setSaving(true);
+    setSaveMessage("");
+    try {
+      const response = await fetch(`${API}/saved-opportunities/${item.id}`, {
+        method: saved ? "DELETE" : "POST",
+        credentials: "include",
+        headers: { "X-CSRF-Token": csrfToken() },
+      });
+      if (!response.ok) {
+        if (response.status === 401) throw new Error("Sign in to save this opportunity.");
+        throw new Error("Could not update your saved opportunities.");
+      }
+      setSaved(!saved);
+    } catch (reason) {
+      setSaveMessage(reason instanceof Error ? reason.message : "Could not save opportunity.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <main className="auth-shell opportunity-detail-shell">
       <Link href="/" className="auth-brand"><span className="brand-mark">H</span> HopeNest <span className="brand-light">AI 2.0</span></Link>
