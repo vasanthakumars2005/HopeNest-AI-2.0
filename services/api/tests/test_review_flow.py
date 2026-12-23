@@ -39,6 +39,7 @@ def client():
             password_hash=hash_password("reviewer-strong-password-123"),
             display_name="Verification Reviewer",
             role=UserRole.VERIFICATION_TEAM,
+                is_email_verified=True,
         )
         source = OpportunitySource(
             name="Official Programme Notice",
