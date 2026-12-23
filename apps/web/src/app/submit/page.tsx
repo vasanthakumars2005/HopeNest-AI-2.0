@@ -16,6 +16,7 @@ export default function SubmitOpportunityPage() {
   const [category, setCategory] = useState("community");
   const [sourceName, setSourceName] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
   const [sourceType, setSourceType] = useState("official");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,6 +33,7 @@ export default function SubmitOpportunityPage() {
         body: JSON.stringify({
           title, summary, category, source_name: sourceName,
           source_url: sourceUrl, source_type: sourceType,
+          expires_at: expiresAt ? `${expiresAt}T23:59:59Z` : null,
         }),
       });
       const result = await response.json();
@@ -41,6 +43,7 @@ export default function SubmitOpportunityPage() {
       setSummary("");
       setSourceName("");
       setSourceUrl("");
+      setExpiresAt("");
     } catch (reason) {
       setMessage(reason instanceof Error ? reason.message : "Submission failed.");
     } finally {
@@ -72,6 +75,8 @@ export default function SubmitOpportunityPage() {
           <input id="source-name" value={sourceName} onChange={event => setSourceName(event.target.value)} minLength={2} maxLength={160} required />
           <label htmlFor="source-url">Original source URL</label>
           <input id="source-url" type="url" value={sourceUrl} onChange={event => setSourceUrl(event.target.value)} required placeholder="https://…" />
+          <label htmlFor="expires-at">Expiry date (optional)</label>
+          <input id="expires-at" type="date" value={expiresAt} onChange={event => setExpiresAt(event.target.value)} />
           <label htmlFor="source-type">Source type</label>
           <select id="source-type" value={sourceType} onChange={event => setSourceType(event.target.value)}>
             <option value="official">Official</option>
