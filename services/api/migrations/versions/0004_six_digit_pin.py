@@ -10,18 +10,21 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.alter_column("users", "email", existing_type=sa.String(length=320), nullable=True)
-    op.add_column("users", sa.Column("phone", sa.String(length=20), nullable=True))
-    op.add_column("users", sa.Column("pin_hash", sa.String(length=255), nullable=True))
-    op.add_column("users", sa.Column("pin_failed_attempts", sa.Integer(), nullable=False, server_default="0"))
-    op.add_column("users", sa.Column("pin_locked_until", sa.DateTime(timezone=True), nullable=True))
-    op.create_index("ix_users_phone", "users", ["phone"], unique=True)
+    # Batch mode keeps the migration compatible with SQLite CI and PostgreSQL production.
+    with op.batch_alter_table("users") as batch:
+        batch.alter_column("email", existing_type=sa.String(length=320), nullable=True)
+        batch.add_column(sa.Column("phone", sa.String(length=20), nullable=True))
+        batch.add_column(sa.Column("pin_hash", sa.String(length=255), nullable=True))
+        batch.add_column(sa.Column("pin_failed_attempts", sa.Integer(), nullable=False, server_default="0"))
+        batch.add_column(sa.Column("pin_locked_until", sa.DateTime(timezone=True), nullable=True))
+        batch.create_index("ix_users_phone", ["phone"], unique=True)
 
 
 def downgrade() -> None:
-    op.drop_index("ix_users_phone", table_name="users")
-    op.drop_column("users", "pin_locked_until")
-    op.drop_column("users", "pin_failed_attempts")
-    op.drop_column("users", "pin_hash")
-    op.drop_column("users", "phone")
-    op.alter_column("users", "email", existing_type=sa.String(length=320), nullable=False)
+    with op.batch_alter_table("users") as batch:
+        batch.drop_index("ix_users_phone")
+        batch.drop_column("pin_locked_until")
+        batch.drop_column("pin_failed_attempts")
+        batch.drop_column("pin_hash")
+        batch.drop_column("phone")
+        batch.alter_column("email", existing_type=sa.String(length=320), nullable=False)
