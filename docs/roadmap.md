@@ -12,6 +12,7 @@
 - [x] Basic registration with password hashing
 - [ ] Email verification and resend flow
 - [x] Secure sign-in, sign-out and session revocation foundation
+- [x] Authenticated password change with other-session revocation
 - [ ] Password reset and account recovery
 - [x] Initial role model and permission policy
 - [x] Server-side permission checks for verification and role management
