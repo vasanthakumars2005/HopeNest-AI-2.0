@@ -5,7 +5,8 @@
 - [x] Scaffold Next.js web app
 - [x] Scaffold FastAPI service and health endpoint
 - [x] Add CI and automated API test workflow
-- [ ] Add formatting/lint checks
+- [x] Add API lint checks
+- [ ] Add formatting checks
 - [x] Add database configuration and initial Alembic migration
 
 ## Phase 2 — Identity and access
@@ -21,16 +22,17 @@
 - [x] One-time super-admin bootstrap command
 - [x] Audit events for account and review actions
 - [ ] MFA, session administration and full audit controls
-- [ ] Privileged-account MFA
 
 ## Phase 3 — Opportunity catalogue
 - [x] Opportunity and source data model
 - [x] Permission-protected admin opportunity intake
 - [x] Initial verified-only public catalogue endpoint
 - [x] Expiry dates and automatic exclusion of expired listings
-- [ ] Search, filters and detail pages
-- [ ] Source attribution and freshness indicators
-- [ ] Expiry and duplicate handling
+- [x] Basic text search and category filters
+- [ ] Opportunity detail pages
+- [x] Source attribution and freshness fields
+- [x] Expiry handling
+- [ ] Duplicate opportunity detection
 
 ## Phase 4 — Verification and moderation
 - [x] Evidence submission and permission-protected review endpoint
@@ -56,4 +58,4 @@
 
 ## Current implementation snapshot
 
-The repository now includes the web landing page, registration/sign-in/account screens, FastAPI service, user/session models, role policy, opportunity/source models, initial migration and a CI workflow. Automated CI completion has not yet been confirmed. Email verification, password recovery, MFA, full admin workflows and real opportunity ingestion are not implemented yet.
+The repository now includes the web landing page, registration/sign-in/account screens, FastAPI service, user/session models, role policy, opportunity/source models, initial migration and a CI workflow. Automated CI completion has not yet been confirmed. Email verification, password recovery, MFA, full audit administration, reviewer appeals, automated source ingestion and production deployment are not implemented yet.
