@@ -48,16 +48,16 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
         is_active=True,
         is_email_verified=False,
     )
-    db.add(user)
-    db.flush()
-    db.add(AuditEvent(
-        actor_user_id=user.id,
-        action="account.registered",
-        entity_type="user",
-        entity_id=str(user.id),
-        event_data={},
-    ))
     try:
+        db.add(user)
+        db.flush()
+        db.add(AuditEvent(
+            actor_user_id=user.id,
+            action="account.registered",
+            entity_type="user",
+            entity_id=str(user.id),
+            event_data={},
+        ))
         db.commit()
     except IntegrityError:
         db.rollback()
