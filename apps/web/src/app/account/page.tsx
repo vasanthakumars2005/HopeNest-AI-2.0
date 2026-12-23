@@ -6,6 +6,7 @@ import Link from "next/link";
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
 type SavedOpportunity = { id: number; title: string; category: string; source_name: string; };
+type AccountSession = { id: number; created_at: string; expires_at: string; is_current: boolean; };
 
 type Account = {
   id: number;
@@ -32,6 +33,7 @@ export default function AccountPage() {
   const [passwordMessage, setPasswordMessage] = useState("");
   const [changingPassword, setChangingPassword] = useState(false);
   const [savedOpportunities, setSavedOpportunities] = useState<SavedOpportunity[]>([]);
+  const [sessions, setSessions] = useState<AccountSession[]>([]);
 
   useEffect(() => {
     fetch(`${API}/auth/me`, { credentials: "include" })
@@ -47,10 +49,29 @@ export default function AccountPage() {
           .then(async response => response.ok ? await response.json() : [])
           .then((items: SavedOpportunity[]) => setSavedOpportunities(items))
           .catch(() => setSavedOpportunities([]));
+        fetch(`${API}/auth/sessions`, { credentials: "include" })
+          .then(async response => response.ok ? await response.json() : [])
+          .then((items: AccountSession[]) => setSessions(items))
+          .catch(() => setSessions([]));
       })
       .catch(reason => setMessage(reason instanceof Error ? reason.message : "Account unavailable."));
   }, []);
 
+
+
+  async function revokeSession(session: AccountSession) {
+    const response = await fetch(`${API}/auth/sessions/${session.id}/revoke`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "X-CSRF-Token": readCookie("hn_csrf") },
+    });
+    if (response.ok) {
+      if (session.is_current) window.location.assign("/login");
+      else setSessions(current => current.filter(item => item.id !== session.id));
+    } else {
+      setMessage("Could not revoke that session. Please refresh and try again.");
+    }
+  }
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -126,6 +147,10 @@ export default function AccountPage() {
             <section className="saved-opportunities">
               <h2>Saved opportunities</h2>
               {savedOpportunities.length ? savedOpportunities.map(item => <Link key={item.id} href={`/opportunities/${item.id}`}><span>{item.title}</span><small>{item.category} · {item.source_name}</small></Link>) : <p>No saved opportunities yet. Browse the catalogue to save one.</p>}
+            </section>
+            <section className="saved-opportunities account-sessions">
+              <h2>Active sessions</h2>
+              {sessions.length ? sessions.map(session => <div className="session-row" key={session.id}><span>{session.is_current ? "This device" : "Other session"}<small>Signed in {new Date(session.created_at).toLocaleString()}</small></span><button className="secondary-button" onClick={() => revokeSession(session)}>Revoke</button></div>) : <p>No active sessions found.</p>}
             </section>
             <div className="account-links">
               <Link href="/opportunities">Browse opportunities</Link>
