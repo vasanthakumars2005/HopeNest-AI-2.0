@@ -93,3 +93,40 @@ def test_verification_decision_requires_csrf_and_publishes_verified_record(clien
     assert public_list.status_code == 200
     assert len(public_list.json()) == 1
     assert public_list.json()[0]["title"] == "Community learning grant"
+
+
+def test_verified_opportunity_can_be_saved_and_unsaved(client):
+    login = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": "reviewer@example.com",
+            "password": "reviewer-strong-password-123",
+        },
+    )
+    assert login.status_code == 200
+
+    review = client.post(
+        "/api/v1/opportunities/1/reviews",
+        headers={"X-CSRF-Token": login.cookies["hn_csrf"]},
+        json={
+            "decision": "verified",
+            "notes": "Checked eligibility against the original source notice.",
+            "evidence_url": "https://example.org/notice",
+        },
+    )
+    assert review.status_code == 201
+
+    saved = client.post(
+        "/api/v1/saved-opportunities/1",
+        headers={"X-CSRF-Token": login.cookies["hn_csrf"]},
+    )
+    assert saved.status_code == 200
+    assert saved.json()["status"] == "saved"
+    assert len(client.get("/api/v1/saved-opportunities").json()) == 1
+
+    removed = client.delete(
+        "/api/v1/saved-opportunities/1",
+        headers={"X-CSRF-Token": login.cookies["hn_csrf"]},
+    )
+    assert removed.status_code == 204
+    assert client.get("/api/v1/saved-opportunities").json() == []
