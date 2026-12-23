@@ -28,8 +28,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    expose:
-      - "8000"
+    ports:
+      - "${API_PORT:-8000}:8000"
     security_opt:
       - no-new-privileges:true
 
