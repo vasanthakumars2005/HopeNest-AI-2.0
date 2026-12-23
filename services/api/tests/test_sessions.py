@@ -79,3 +79,23 @@ def test_authenticated_me_and_csrf_protected_logout(client):
     logged_out = client.post("/api/v1/auth/logout", headers={"X-CSRF-Token": csrf})
     assert logged_out.status_code == 204
     assert client.get("/api/v1/auth/me").status_code == 401
+
+
+def test_profile_update_requires_csrf_and_changes_display_name(client):
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "login@example.com", "password": "correct-horse-battery-staple"},
+    )
+    assert login.status_code == 200
+
+    rejected = client.patch("/api/v1/auth/me", json={"display_name": "Updated Person"})
+    assert rejected.status_code == 403
+
+    csrf = login.cookies["hn_csrf"]
+    response = client.patch(
+        "/api/v1/auth/me",
+        json={"display_name": "Updated Person"},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert response.status_code == 200
+    assert response.json()["display_name"] == "Updated Person"
