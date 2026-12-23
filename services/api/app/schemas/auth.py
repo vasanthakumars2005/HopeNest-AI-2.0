@@ -43,3 +43,16 @@ class RoleUpdateRequest(BaseModel):
 
 class AccountStatusUpdateRequest(BaseModel):
     is_active: bool
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=12, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def require_different_password(cls, value: str, info):
+        current = info.data.get("current_password")
+        if current and value == current:
+            raise ValueError("The new password must be different from the current password.")
+        return value
