@@ -1,5 +1,7 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -21,7 +23,10 @@ def list_verified_opportunities(
     statement = (
         select(Opportunity, OpportunitySource)
         .join(OpportunitySource, Opportunity.source_id == OpportunitySource.id)
-        .where(Opportunity.status == OpportunityStatus.VERIFIED)
+        .where(
+            Opportunity.status == OpportunityStatus.VERIFIED,
+            or_(Opportunity.expires_at.is_(None), Opportunity.expires_at > datetime.now(timezone.utc)),
+        )
         .order_by(Opportunity.last_checked_at.desc(), Opportunity.id.desc())
         .limit(limit)
         .offset(offset)
@@ -47,6 +52,7 @@ def list_verified_opportunities(
             "source_url": source.canonical_url,
             "discovered_at": opportunity.discovered_at,
             "last_checked_at": opportunity.last_checked_at,
+            "expires_at": opportunity.expires_at,
         }
         for opportunity, source in rows
     ]
