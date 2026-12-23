@@ -36,6 +36,7 @@ def client():
             password_hash=hash_password("correct-horse-battery-staple"),
             display_name="Login User",
             role=UserRole.USER,
+                is_email_verified=True,
         ))
         db.commit()
     with TestClient(app) as test_client:
