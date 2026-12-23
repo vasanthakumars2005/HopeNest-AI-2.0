@@ -63,7 +63,7 @@ API health endpoint: http://localhost:8000/health
 - `/opportunities/[id]` — verified opportunity detail and original source link.
 - `/register` — account registration.
 - `/login` — sign-in.
-- `/account` — authenticated account overview, profile name editing and sign-out.
+- `/account` — authenticated profile, password, session and saved-opportunity management.
 - `/review` — permission-gated internal opportunity verification queue.
 - `/submit` — permission-gated opportunity submission form for content administrators.
 - `/admin/users` — super-administrator user-role management screen.
