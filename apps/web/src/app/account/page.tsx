@@ -127,7 +127,7 @@ export default function AccountPage() {
                 <label htmlFor="profile-name">Display name</label>
                 <input id="profile-name" value={draftName} onChange={event => setDraftName(event.target.value)} minLength={2} maxLength={80} required />
                 {message && <p className="form-message" role="alert">{message}</p>}
-                <div className="profile-actions"><button className="primary-button" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button><button type="button" className="secondary-button" onClick={() => { setEditing(false); setDraftName(account.display_name); }}>Cancel</button></div>
+                <div className="profile-actions"><button className="primary-button" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button><button type="button" className="secondary-button" onClick={() => { setEditing(false); setDraftName(account?.display_name ?? ""); }}>Cancel</button></div>
               </form>
             ) : <button className="secondary-button profile-edit" onClick={() => setEditing(true)}>Edit display name</button>}
             <form className="profile-edit-form password-change-form" onSubmit={changePassword}>
