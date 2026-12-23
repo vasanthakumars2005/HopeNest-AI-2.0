@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: hopenest-ai-staging-api
+    name: hopenest-ai-2-api
     runtime: docker
     region: singapore
     plan: free
@@ -9,17 +9,13 @@ services:
     envVars:
       - key: APP_ENV
         value: production
-      - key: STAGING_BASIC_AUTH_USER
-        sync: false
-      - key: STAGING_BASIC_AUTH_PASSWORD
-        sync: false
       # Paste the Neon Free PostgreSQL connection string in Render's secret prompt.
       - key: DATABASE_URL
         sync: false
       - key: ALLOWED_ORIGINS
-        value: '["https://hopenest-ai-staging.onrender.com"]'
+        value: '["https://hopenest-ai-2.onrender.com"]'
       - key: FRONTEND_BASE_URL
-        value: https://hopenest-ai-staging.onrender.com
+        value: https://hopenest-ai-2.onrender.com
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT
@@ -34,7 +30,7 @@ services:
         value: "true"
 
   - type: web
-    name: hopenest-ai-staging
+    name: hopenest-ai-2
     runtime: docker
     region: singapore
     plan: free
@@ -44,10 +40,6 @@ services:
     envVars:
       - key: API_INTERNAL_URL
         fromService:
-          name: hopenest-ai-staging-api
+          name: hopenest-ai-2-api
           type: web
           property: hostport
-      - key: STAGING_BASIC_AUTH_USER
-        sync: false
-      - key: STAGING_BASIC_AUTH_PASSWORD
-        sync: false
