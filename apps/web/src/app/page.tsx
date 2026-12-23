@@ -1,95 +1,85 @@
 import Link from "next/link";
 
-const categories = [
-  {
-    number: "01",
-    title: "Community support",
-    description: "Discover assistance programmes and local support resources.",
-  },
-  {
-    number: "02",
-    title: "Education",
-    description: "Explore scholarships, learning resources and student opportunities.",
-  },
-  {
-    number: "03",
-    title: "Work & skills",
-    description: "Find employment pathways, training and skill-building opportunities.",
-  },
-  {
-    number: "04",
-    title: "Public programmes",
-    description: "Understand relevant schemes through clear summaries and source links.",
-  },
+const paths = [
+  { icon: "♡", title: "Community support", detail: "Find guidance, assistance and people ready to help." },
+  { icon: "✧", title: "Education", detail: "Explore learning, scholarships and new skills." },
+  { icon: "↗", title: "Work & opportunity", detail: "Discover pathways towards your next step." },
 ];
 
 export default function HomePage() {
   return (
-    <main>
-      <header className="topbar">
-        <Link className="brand" href="/" aria-label="HopeNest home">
-          <span className="brand-mark">H</span>
-          <span>HopeNest <span className="brand-light">AI 2.0</span></span>
+    <main className="welcome-page">
+      <header className="welcome-header">
+        <Link className="welcome-brand" href="/" aria-label="HopeNest home">
+          <span className="welcome-brand-mark"><span>⌂</span></span>
+          <span>HopeNest <small>AI 2.0</small></span>
         </Link>
-        <nav aria-label="Main navigation">
-          <a href="#discover">Discover</a>
-          <a href="#principles">Our promise</a>
+        <nav className="welcome-nav" aria-label="Main navigation">
+          <a href="#what-you-can-find">Explore</a>
+          <a href="#our-promise">Our promise</a>
         </nav>
-        <div className="nav-actions"><Link className="nav-login" href="/login">Sign in</Link><Link className="nav-cta" href="/register">Create account <span aria-hidden="true">↗</span></Link></div>
+        <div className="welcome-actions">
+          <Link className="welcome-signin" href="/login">Sign in</Link>
+          <Link className="welcome-create" href="/register">Create account <span>↗</span></Link>
+        </div>
       </header>
 
-      <section className="hero">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="status-dot" /> A more connected community starts here</div>
-          <h1>Find support.<br /><span>Discover possibility.</span></h1>
-          <p className="hero-description">
-            A thoughtful place to discover assistance, education, work and
-            opportunities — with clearer information and sources you can trust.
-          </p>
-          <div className="hero-actions">
-            <Link className="primary-button" href="/opportunities">Explore what’s possible <span aria-hidden="true">↗</span></Link>
-            <a className="text-link" href="#principles">How HopeNest works <span aria-hidden="true">→</span></a>
+      <section className="welcome-hero">
+        <div className="welcome-copy">
+          <div className="welcome-eyebrow"><span /> A PLACE TO FIND YOUR NEXT STEP</div>
+          <h1>A little hope.<br /><em>A world of possibility.</em></h1>
+          <p>Welcome to a calmer, clearer place to discover support, learning and opportunities. Whatever your next step looks like, you can begin here.</p>
+          <div className="welcome-hero-actions">
+            <Link className="welcome-primary" href="/register">Create your account <span>→</span></Link>
+            <Link className="welcome-secondary" href="/login">I already have an account</Link>
           </div>
-          <p className="hero-note">Essential information should be easier for everyone to find.</p>
+          <div className="welcome-reassurance"><span>✓</span> A simple place to begin, built around people.</div>
         </div>
-        <div className="hero-art" aria-label="Illustration of a growing community">
-          <div className="art-orbit orbit-one" />
-          <div className="art-orbit orbit-two" />
-          <div className="art-sun" />
-          <div className="art-hill hill-back" />
-          <div className="art-hill hill-front" />
-          <div className="art-card card-top"><span className="mini-icon">✳</span><span>Room to grow</span></div>
-          <div className="art-card card-bottom"><span className="mini-icon">↗</span><span>New paths ahead</span></div>
-          <div className="art-stem"><i /><i /><i /><b /></div>
+
+        <div className="welcome-visual" aria-label="A welcoming home nestled in a peaceful evening landscape">
+          <div className="welcome-sky-glow" />
+          <div className="welcome-moon" />
+          <div className="welcome-star star-a">·</div><div className="welcome-star star-b">·</div><div className="welcome-star star-c">·</div>
+          <div className="welcome-hill hill-far" />
+          <div className="welcome-hill hill-near" />
+          <div className="welcome-home-shadow" />
+          <div className="welcome-house">
+            <div className="welcome-roof" />
+            <div className="welcome-house-body">
+              <div className="welcome-window window-left" /><div className="welcome-window window-right" />
+              <div className="welcome-door"><span /></div>
+            </div>
+            <div className="welcome-house-step" />
+          </div>
+          <div className="welcome-tree tree-left"><i /><i /><i /><b /></div>
+          <div className="welcome-tree tree-right"><i /><i /><i /><b /></div>
+          <div className="welcome-visual-caption"><span className="caption-home">⌂</span><span><strong>A place to begin again</strong><small>Support · Growth · Possibility</small></span></div>
+        </div>
+        <div className="welcome-bottom-note"><span>HOPE NEST / COMMUNITY PLATFORM</span><span>EVERY JOURNEY STARTS SOMEWHERE</span></div>
+      </section>
+
+      <section className="welcome-paths" id="what-you-can-find">
+        <div className="welcome-section-heading">
+          <div><span>YOUR JOURNEY, YOUR PACE</span><h2>What can you find here?</h2></div>
+          <p>Start with what matters today. Explore useful resources in one thoughtful space.</p>
+        </div>
+        <div className="welcome-path-grid">
+          {paths.map((path) => <article className="welcome-path-card" key={path.title}>
+            <span className="welcome-path-icon">{path.icon}</span><h3>{path.title}</h3><p>{path.detail}</p><span className="welcome-path-arrow">↗</span>
+          </article>)}
         </div>
       </section>
 
-      <section className="trust-strip" id="principles">
-        <div><span className="trust-symbol">◎</span><span><strong>Source-aware</strong><small>Know where information comes from</small></span></div>
-        <div><span className="trust-symbol">⌁</span><span><strong>Human-centred</strong><small>People first, always</small></span></div>
-        <div><span className="trust-symbol">◇</span><span><strong>Clear by design</strong><small>Less confusion, more confidence</small></span></div>
+      <section className="welcome-promise" id="our-promise">
+        <span className="welcome-promise-mark">⌂</span>
+        <div><strong>People first. Progress at your pace.</strong><p>Clear information, thoughtful design and a welcoming place to take your next step.</p></div>
+        <Link href="/register">Begin with HopeNest <span>→</span></Link>
       </section>
 
-      <section className="discover-section" id="discover">
-        <div className="section-heading">
-          <div><div className="eyebrow">A place to begin</div><h2>What are you looking for?</h2></div>
-          <p>Explore useful starting points. More services will be added as they are built and verified.</p>
-        </div>
-        <div className="category-grid">
-          {categories.map((category) => (
-            <article className="category-card" key={category.number}>
-              <span className="category-number">{category.number}</span>
-              <div><h3>{category.title}</h3><p>{category.description}</p></div>
-              <span className="card-arrow" aria-hidden="true">↗</span>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <footer>
-        <a className="brand footer-brand" href="/"><span className="brand-mark">H</span><span>HopeNest <span className="brand-light">AI 2.0</span></span></a>
-        <p>Built around trust, access and opportunity.</p>
-        <span className="footer-status"><span className="status-dot" /> Foundation in progress</span>
+      <footer className="welcome-footer">
+        <Link className="welcome-brand" href="/"><span className="welcome-brand-mark"><span>⌂</span></span><span>HopeNest <small>AI 2.0</small></span></Link>
+        <span>Built around trust, access and opportunity.</span>
+        <span>© 2026 HopeNest AI 2.0</span>
       </footer>
     </main>
   );
