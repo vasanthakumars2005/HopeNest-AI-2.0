@@ -54,9 +54,17 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
         is_active=True,
         is_email_verified=False,
     )
+    verification_token = None
     try:
         db.add(user)
         db.flush()
+        if get_settings().email_delivery_enabled:
+            verification_token = issue_account_token(
+                db,
+                user_id=user.id,
+                purpose=AccountTokenPurpose.EMAIL_VERIFICATION,
+                lifetime=EMAIL_VERIFICATION_LIFETIME,
+            )
         db.add(AuditEvent(
             actor_user_id=user.id,
             action="account.registered",
@@ -72,6 +80,8 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
             detail="An account with this email already exists.",
         ) from None
     db.refresh(user)
+    if verification_token:
+        _send_account_link(user, purpose=AccountTokenPurpose.EMAIL_VERIFICATION, raw_token=verification_token)
     return user
 
 
@@ -161,6 +171,11 @@ def login(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Email or password is incorrect.",
+        )
+    if not user.is_email_verified:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Please verify your email address before signing in.",
         )
 
     raw_token = generate_session_token()
