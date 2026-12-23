@@ -7,9 +7,10 @@ const API = "/api/v1";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [contact, setContact] = useState("");
+  const [pin, setPin] = useState("");
+  const [confirmPin, setConfirmPin] = useState("");
+  
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -17,11 +18,13 @@ export default function RegisterPage() {
     event.preventDefault();
     setBusy(true);
     setError("");
+    if (!/^[0-9]{6}$/.test(pin)) { setError("Enter exactly six digits for your PIN."); setBusy(false); return; }
+    if (pin !== confirmPin) { setError("Your PIN entries do not match."); setBusy(false); return; }
     try {
       const response = await fetch(`${API}/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ display_name: name, email, password }),
+        body: JSON.stringify({ display_name: name, ...(contact.includes("@") ? { email: contact.trim() } : { phone: contact.trim() }), pin }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail ?? "Registration failed.");
@@ -60,18 +63,20 @@ export default function RegisterPage() {
           <div className="console-register-card">
             <div className="console-register-overline"><span className="console-register-spark">✳</span> CREATE YOUR ACCOUNT</div>
             <h2>Get started with<br />HopeNest.</h2>
-            <p className="console-register-subtitle">A few details and you're ready to explore.</p>
+            <p className="console-register-subtitle">Choose your email or phone number and create a private six-digit PIN.</p>
 
             <form onSubmit={submit} className="console-register-form">
               <label htmlFor="display-name">FULL NAME</label>
               <div className="console-register-input"><span>♙</span><input id="display-name" type="text" autoComplete="name" placeholder="Enter your name" value={name} onChange={event => setName(event.target.value)} minLength={2} maxLength={80} required /></div>
 
-              <label htmlFor="register-email">EMAIL ADDRESS</label>
-              <div className="console-register-input"><span>✉</span><input id="register-email" type="email" autoComplete="email" placeholder="name@example.com" value={email} onChange={event => setEmail(event.target.value)} required /></div>
+              <label htmlFor="register-contact">EMAIL ADDRESS OR PHONE NUMBER</label>
+              <div className="console-register-input"><span>✉</span><input id="register-contact" type="text" autoComplete="username" placeholder="you@example.com or +91 98765 43210" value={contact} onChange={event => setContact(event.target.value)} required /></div>
 
-              <div className="console-register-password-heading"><label htmlFor="register-password">PASSWORD</label><span>12+ characters</span></div>
-              <div className="console-register-input"><span>⌑</span><input id="register-password" type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="Create a strong password" value={password} onChange={event => setPassword(event.target.value)} minLength={12} maxLength={128} required /><button type="button" onClick={() => setShowPassword(value => !value)}>{showPassword ? "HIDE" : "SHOW"}</button></div>
-              <p className="console-register-hint">Use at least 12 characters. Avoid using a password you use elsewhere.</p>
+              <div className="console-register-password-heading"><label htmlFor="register-pin">CREATE SIX-DIGIT PIN</label><span>Numbers only</span></div>
+              <div className="console-register-input"><span>⌑</span><input id="register-pin" type="password" inputMode="numeric" autoComplete="new-password" placeholder="Enter six digits" value={pin} onChange={event => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))} minLength={6} maxLength={6} pattern="[0-9]{6}" required /></div>
+              <label htmlFor="confirm-pin">CONFIRM SIX-DIGIT PIN</label>
+              <div className="console-register-input"><span>⌑</span><input id="confirm-pin" type="password" inputMode="numeric" autoComplete="new-password" placeholder="Enter your PIN again" value={confirmPin} onChange={event => setConfirmPin(event.target.value.replace(/\D/g, "").slice(0, 6))} minLength={6} maxLength={6} pattern="[0-9]{6}" required /></div>
+              <p className="console-register-hint">Your PIN is securely hashed. No email or SMS verification is required.</p>
 
               {error && <p className="form-message console-register-error" role="alert">{error}</p>}
               <button className="console-register-submit" type="submit" disabled={busy}><span>{busy ? "Creating your account…" : "Create account"}</span><b>→</b></button>
@@ -80,7 +85,7 @@ export default function RegisterPage() {
             <div className="console-register-terms">By creating an account, you agree to use HopeNest responsibly and respectfully.</div>
             <div className="console-register-footer"><span>Already part of HopeNest?</span><Link href="/login">Sign in instead</Link></div>
           </div>
-          <div className="console-main-foot"><span>© 2026 HopeNest AI 2.0</span><span>Secure account creation <i>●</i></span></div>
+          <div className="console-main-foot"><span>© 2026 HopeNest AI 2.0</span><span>PIN-protected account <i>●</i></span></div>
         </section>
       </div>
     </main>
