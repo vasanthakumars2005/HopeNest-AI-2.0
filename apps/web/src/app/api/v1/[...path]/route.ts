@@ -11,7 +11,7 @@ async function proxy(request: NextRequest, context: Context) {
   const { path } = await context.params;
   const target = `http://${upstream.replace(/^https?:\\/\\//, "").replace(/\\/$/, "")}/api/v1/${path.map(encodeURIComponent).join("/")}${request.nextUrl.search}`;
   const headers = new Headers();
-  for (const key of ["accept", "content-type", "cookie", "x-csrf-token"]) {
+  for (const key of ["accept", "content-type", "cookie", "x-csrf-token", "authorization"]) {
     const value = request.headers.get(key);
     if (value) headers.set(key, value);
   }
