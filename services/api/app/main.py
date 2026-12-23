@@ -1,0 +1,28 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI(
+    title="HopeNest AI 2.0 API",
+    description="API foundation for trusted community support and opportunity discovery.",
+    version="0.1.0",
+)
+
+# Local development origins only. Configure an explicit production allowlist before deployment.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "Authorization", "X-CSRF-Token"],
+)
+
+
+@app.get("/health", tags=["system"])
+async def health() -> dict[str, str]:
+    """Basic process health check; does not imply downstream dependencies are healthy."""
+    return {"status": "ok", "service": "hopenest-ai-api", "version": "0.1.0"}
+
+
+@app.get("/api/v1", tags=["system"])
+async def api_root() -> dict[str, str]:
+    return {"name": "HopeNest AI 2.0", "api_version": "v1", "status": "foundation"}
