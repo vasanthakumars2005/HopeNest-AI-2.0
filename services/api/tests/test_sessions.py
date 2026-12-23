@@ -99,3 +99,31 @@ def test_profile_update_requires_csrf_and_changes_display_name(client):
     )
     assert response.status_code == 200
     assert response.json()["display_name"] == "Updated Person"
+
+
+def test_password_change_revokes_other_sessions(client):
+    from fastapi.testclient import TestClient
+
+    with TestClient(app) as first_client, TestClient(app) as second_client:
+        first_login = first_client.post(
+            "/api/v1/auth/login",
+            json={"email": "login@example.com", "password": "correct-horse-battery-staple"},
+        )
+        second_login = second_client.post(
+            "/api/v1/auth/login",
+            json={"email": "login@example.com", "password": "correct-horse-battery-staple"},
+        )
+        assert first_login.status_code == 200
+        assert second_login.status_code == 200
+
+        changed = first_client.post(
+            "/api/v1/auth/password",
+            headers={"X-CSRF-Token": first_login.cookies["hn_csrf"]},
+            json={
+                "current_password": "correct-horse-battery-staple",
+                "new_password": "another-very-strong-password-456",
+            },
+        )
+        assert changed.status_code == 200
+        assert first_client.get("/api/v1/auth/me").status_code == 200
+        assert second_client.get("/api/v1/auth/me").status_code == 401
