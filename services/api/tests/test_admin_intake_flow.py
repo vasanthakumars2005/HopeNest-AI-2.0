@@ -70,6 +70,12 @@ def test_admin_submits_unreviewed_opportunity(client):
     assert response.status_code == 201
     assert response.json()["status"] == "unreviewed"
 
+    saved = client.post(
+        f"/api/v1/saved-opportunities/{response.json()['id']}",
+        headers={"X-CSRF-Token": login.cookies["hn_csrf"]},
+    )
+    assert saved.status_code == 404
+
     public = client.get("/api/v1/opportunities")
     assert public.status_code == 200
     assert public.json() == []
