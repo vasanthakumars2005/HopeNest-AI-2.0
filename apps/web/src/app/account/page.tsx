@@ -5,6 +5,8 @@ import Link from "next/link";
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
+type SavedOpportunity = { id: number; title: string; category: string; source_name: string; };
+
 type Account = {
   id: number;
   email: string;
@@ -29,6 +31,7 @@ export default function AccountPage() {
   const [newPassword, setNewPassword] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
   const [changingPassword, setChangingPassword] = useState(false);
+  const [savedOpportunities, setSavedOpportunities] = useState<SavedOpportunity[]>([]);
 
   useEffect(() => {
     fetch(`${API}/auth/me`, { credentials: "include" })
@@ -40,6 +43,10 @@ export default function AccountPage() {
         setAccount(data);
         setDraftName(data.display_name);
         setMessage("");
+        fetch(`${API}/saved-opportunities`, { credentials: "include" })
+          .then(async response => response.ok ? await response.json() : [])
+          .then((items: SavedOpportunity[]) => setSavedOpportunities(items))
+          .catch(() => setSavedOpportunities([]));
       })
       .catch(reason => setMessage(reason instanceof Error ? reason.message : "Account unavailable."));
   }, []);
@@ -116,6 +123,10 @@ export default function AccountPage() {
               <div><dt>Account role</dt><dd>{account.role.replaceAll("_", " ")}</dd></div>
               <div><dt>Email status</dt><dd>{account.is_email_verified ? "Verified" : "Verification pending"}</dd></div>
             </dl>
+            <section className="saved-opportunities">
+              <h2>Saved opportunities</h2>
+              {savedOpportunities.length ? savedOpportunities.map(item => <Link key={item.id} href={`/opportunities/${item.id}`}><span>{item.title}</span><small>{item.category} · {item.source_name}</small></Link>) : <p>No saved opportunities yet. Browse the catalogue to save one.</p>}
+            </section>
             <div className="account-links">
               <Link href="/opportunities">Browse opportunities</Link>
               {["verification_team", "administrator", "super_administrator"].includes(account.role) && <Link href="/review">Verification queue</Link>}
