@@ -1,0 +1,74 @@
+# HopeNest AI 2.0
+
+A trusted, accessible platform for discovering community assistance, public-benefit programmes, education, employment and other opportunities.
+
+## Project status
+
+**Phase 1 — Foundation**. This repository contains the initial web application and API skeleton. Features are developed incrementally; verification and production readiness must be earned through testing and review.
+
+## Architecture
+
+- **Web:** Next.js App Router, React, TypeScript
+- **API:** Python, FastAPI
+- **Database:** PostgreSQL (introduced through the backend configuration)
+- **API contract:** JSON over HTTP
+
+## Repository layout
+
+```
+apps/web/          Next.js frontend
+services/api/      FastAPI backend
+docs/              Architecture and product principles
+```
+
+## Local development
+
+### Web
+
+Requirements: Node.js 20.9+ and npm.
+
+```bash
+cd apps/web
+npm install
+npm run dev
+```
+
+Open http://localhost:3000.
+
+### API
+
+Requirements: Python 3.11+.
+
+```bash
+cd services/api
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -e .
+uvicorn app.main:app --reload --port 8000
+```
+
+API health endpoint: http://localhost:8000/health
+
+## Environment
+
+Copy the example environment file when configuring local services. Never commit real credentials, tokens, private keys, or production secrets.
+
+## Product and safety principles
+
+- Clearly distinguish official source information from AI-generated explanations.
+- Do not label an opportunity verified without evidence and a recorded review.
+- Show source links and the date information was last checked.
+- Route conflicting or incomplete evidence to human review.
+- Keep essential opportunity information and official application links accessible.
+- Collect only personal data required for a clearly explained purpose.
+- Enforce permissions on the server, not only in the interface.
+- Do not automatically submit applications or make payments.
+
+## Security
+
+The starter is not production-ready. Before deployment, configure HTTPS, secure session management, CSRF protection where applicable, rate limits, privileged-account MFA, audit logging, backups and restore tests, monitoring, and privacy/legal review.
+
+## Contributing
+
+Use small, reviewable changes. Add tests for new behavior and never include secrets or real personal data in fixtures.
