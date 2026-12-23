@@ -85,6 +85,10 @@ Copy `services/api/.env.example` to `services/api/.env` and `apps/web/.env.examp
 - Enforce permissions on the server, not only in the interface.
 - Do not automatically submit applications or make payments.
 
+## Deployment
+
+Container build files and a production Compose starting point are provided. Read the [production deployment guide](docs/DEPLOYMENT.md) and configure HTTPS, private secrets, SMTP, backups, monitoring and the remaining security controls before opening public traffic.
+
 ## Security
 
 The starter is not production-ready. Before deployment, configure HTTPS, secure session management, CSRF protection where applicable, rate limits, privileged-account MFA, audit logging, backups and restore tests, monitoring, and privacy/legal review.
