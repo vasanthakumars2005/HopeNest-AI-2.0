@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, ValidationInfo, field_validator
 
 
 class RegisterRequest(BaseModel):
@@ -51,7 +51,7 @@ class PasswordChangeRequest(BaseModel):
 
     @field_validator("new_password")
     @classmethod
-    def require_different_password(cls, value: str, info):
+    def require_different_password(cls, value: str, info: ValidationInfo):
         current = info.data.get("current_password")
         if current and value == current:
             raise ValueError("The new password must be different from the current password.")
