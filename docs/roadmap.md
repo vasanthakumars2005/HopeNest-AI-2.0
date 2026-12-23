@@ -28,6 +28,7 @@
 - [x] Permission-protected admin opportunity intake
 - [x] Initial verified-only public catalogue endpoint
 - [x] Expiry dates and automatic exclusion of expired listings
+- [x] Authenticated save/unsave opportunities and account saved-list view
 - [x] Basic text search and category filters
 - [x] Verified opportunity detail pages
 - [x] Source attribution and freshness fields
