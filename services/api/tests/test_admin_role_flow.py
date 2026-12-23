@@ -82,3 +82,26 @@ def test_super_admin_cannot_change_own_role(client):
         json={"role": "administrator"},
     )
     assert response.status_code == 409
+
+
+def test_super_admin_suspension_revokes_existing_sessions(client):
+    with TestClient(app) as member_client, TestClient(app) as admin_client:
+        member_login = member_client.post(
+            "/api/v1/auth/login",
+            json={"email": "member@example.com", "password": "member-password-12345"},
+        )
+        admin_login = admin_client.post(
+            "/api/v1/auth/login",
+            json={"email": "root@example.com", "password": "super-admin-password-123"},
+        )
+        assert member_login.status_code == 200
+        assert admin_login.status_code == 200
+
+        suspended = admin_client.patch(
+            "/api/v1/admin/users/2/status",
+            headers={"X-CSRF-Token": admin_login.cookies["hn_csrf"]},
+            json={"is_active": False},
+        )
+        assert suspended.status_code == 200
+        assert suspended.json()["is_active"] is False
+        assert member_client.get("/api/v1/auth/me").status_code == 401
