@@ -21,7 +21,8 @@
 - [x] Account suspension with active-session revocation
 - [x] One-time super-admin bootstrap command
 - [x] Audit events for account and review actions
-- [ ] MFA, session administration and full audit controls
+- [x] Basic self-service session listing and revocation
+- [ ] MFA and full audit controls
 
 ## Phase 3 — Opportunity catalogue
 - [x] Opportunity and source data model
