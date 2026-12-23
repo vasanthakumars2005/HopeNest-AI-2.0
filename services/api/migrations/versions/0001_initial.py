@@ -54,11 +54,13 @@ def upgrade() -> None:
         sa.Column("source_id", sa.Integer(), sa.ForeignKey("opportunity_sources.id"), nullable=False),
         sa.Column("discovered_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("last_checked_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("expires_at", sa.DateTime(timezone=True), nullable=True),
     )
     op.create_index("ix_opportunities_id", "opportunities", ["id"])
     op.create_index("ix_opportunities_title", "opportunities", ["title"])
     op.create_index("ix_opportunities_category", "opportunities", ["category"])
     op.create_index("ix_opportunities_status", "opportunities", ["status"])
+    op.create_index("ix_opportunities_expires_at", "opportunities", ["expires_at"])
 
     op.create_table(
         "user_sessions",
@@ -113,6 +115,7 @@ def downgrade() -> None:
     op.drop_index("ix_user_sessions_token_hash", table_name="user_sessions")
     op.drop_index("ix_user_sessions_user_id", table_name="user_sessions")
     op.drop_table("user_sessions")
+    op.drop_index("ix_opportunities_expires_at", table_name="opportunities")
     op.drop_index("ix_opportunities_status", table_name="opportunities")
     op.drop_index("ix_opportunities_category", table_name="opportunities")
     op.drop_index("ix_opportunities_title", table_name="opportunities")
