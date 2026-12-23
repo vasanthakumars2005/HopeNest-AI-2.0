@@ -15,3 +15,10 @@ def test_review_endpoint_requires_authenticated_verification_role():
         )
 
     assert response.status_code == 401
+
+
+def test_review_queue_requires_authenticated_verification_role():
+    with TestClient(app) as client:
+        response = client.get("/api/v1/opportunities/review-queue")
+
+    assert response.status_code == 401
