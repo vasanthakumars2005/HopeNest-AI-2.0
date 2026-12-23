@@ -25,3 +25,7 @@ class UserResponse(BaseModel):
 
 class ProfileUpdateRequest(BaseModel):
     display_name: str = Field(min_length=2, max_length=80)
+
+
+class RoleUpdateRequest(BaseModel):
+    role: str = Field(pattern="^(user|moderator|verification_team|administrator)$")
