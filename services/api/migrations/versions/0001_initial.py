@@ -63,6 +63,17 @@ def upgrade() -> None:
     op.create_index("ix_opportunities_expires_at", "opportunities", ["expires_at"])
 
     op.create_table(
+        "saved_opportunities",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("user_id", sa.Integer(), sa.ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+        sa.Column("opportunity_id", sa.Integer(), sa.ForeignKey("opportunities.id", ondelete="CASCADE"), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.UniqueConstraint("user_id", "opportunity_id", name="uq_saved_opportunity_user_item"),
+    )
+    op.create_index("ix_saved_opportunities_user_id", "saved_opportunities", ["user_id"])
+    op.create_index("ix_saved_opportunities_opportunity_id", "saved_opportunities", ["opportunity_id"])
+
+    op.create_table(
         "user_sessions",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("user_id", sa.Integer(), sa.ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
@@ -115,6 +126,9 @@ def downgrade() -> None:
     op.drop_index("ix_user_sessions_token_hash", table_name="user_sessions")
     op.drop_index("ix_user_sessions_user_id", table_name="user_sessions")
     op.drop_table("user_sessions")
+    op.drop_index("ix_saved_opportunities_opportunity_id", table_name="saved_opportunities")
+    op.drop_index("ix_saved_opportunities_user_id", table_name="saved_opportunities")
+    op.drop_table("saved_opportunities")
     op.drop_index("ix_opportunities_expires_at", table_name="opportunities")
     op.drop_index("ix_opportunities_status", table_name="opportunities")
     op.drop_index("ix_opportunities_category", table_name="opportunities")
