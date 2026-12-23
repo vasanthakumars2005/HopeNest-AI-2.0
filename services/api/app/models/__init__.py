@@ -1,3 +1,10 @@
-from app.models.user import User
+from app.models.opportunity import Opportunity, OpportunitySource, OpportunityStatus
+from app.models.user import User, UserRole
 
-__all__ = ["User"]
+__all__ = [
+    "Opportunity",
+    "OpportunitySource",
+    "OpportunityStatus",
+    "User",
+    "UserRole",
+]
