@@ -15,12 +15,12 @@ ROLE_PERMISSIONS: dict[UserRole, frozenset[str]] = {
     }),
     UserRole.ADMINISTRATOR: frozenset({
         "profile:read:self", "profile:update:self", "reports:review",
-        "opportunities:evidence:review", "users:manage", "content:manage"
+        "opportunities:evidence:review", "users:manage", "content:manage", "audit:read"
     }),
     UserRole.SUPER_ADMINISTRATOR: frozenset({
         "profile:read:self", "profile:update:self", "reports:review",
         "opportunities:evidence:review", "users:manage", "content:manage",
-        "roles:manage", "security:configure"
+        "roles:manage", "security:configure", "audit:read"
     }),
 }
 
