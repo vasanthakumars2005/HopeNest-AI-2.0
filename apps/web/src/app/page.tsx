@@ -45,7 +45,7 @@ export default function HomePage() {
             opportunities — with clearer information and sources you can trust.
           </p>
           <div className="hero-actions">
-            <a className="primary-button" href="#discover">Explore what’s possible <span aria-hidden="true">↗</span></a>
+            <a className="primary-button" href="/opportunities">Explore what’s possible <span aria-hidden="true">↗</span></a>
             <a className="text-link" href="#principles">How HopeNest works <span aria-hidden="true">→</span></a>
           </div>
           <p className="hero-note">Essential information should be easier for everyone to find.</p>
