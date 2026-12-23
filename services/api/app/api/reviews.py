@@ -43,6 +43,7 @@ def get_review_queue(
             "source_url": source.canonical_url,
             "discovered_at": opportunity.discovered_at,
             "last_checked_at": opportunity.last_checked_at,
+            "expires_at": opportunity.expires_at,
         }
         for opportunity, source in rows
     ]
