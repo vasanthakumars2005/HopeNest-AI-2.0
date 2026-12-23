@@ -50,6 +50,16 @@ uvicorn app.main:app --reload --port 8000
 
 API health endpoint: http://localhost:8000/health
 
+## Current application routes
+
+- `/` — public landing page.
+- `/opportunities` — verified-only opportunity catalogue with source links.
+- `/register` — account registration.
+- `/login` — sign-in.
+- `/account` — authenticated account overview and sign-out.
+
+API routes are documented in [`services/api/README.md`](services/api/README.md).
+
 ## Environment
 
 Copy the example environment file when configuring local services. Never commit real credentials, tokens, private keys, or production secrets.
