@@ -4,7 +4,7 @@ A trusted, accessible platform for discovering community assistance, public-bene
 
 ## Project status
 
-**Phase 1 — Foundation**. This repository contains the initial web application and API skeleton. Features are developed incrementally; verification and production readiness must be earned through testing and review.
+**Early development — foundation, accounts and opportunity verification.** Core web/API scaffolding and initial user workflows are committed. Features are developed incrementally; verification and production readiness must be earned through testing and review.
 
 ## Architecture
 
