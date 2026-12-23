@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, ValidationInfo, fie
 
 class RegisterRequest(BaseModel):
     email: EmailStr | None = None
-    phone: str | None = Field(default=None, min_length=8, max_length=20, pattern=r"^\\+?[0-9 ()-]{8,20}$")
+    phone: str | None = Field(default=None, min_length=8, max_length=20, pattern=r"^\+?[0-9 ()-]{8,20}$")
     pin: str = Field(min_length=6, max_length=6, pattern=r"^[0-9]{6}$")
     display_name: str = Field(min_length=2, max_length=80)
 
