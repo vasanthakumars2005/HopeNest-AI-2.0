@@ -60,6 +60,7 @@ def create_opportunity(
         category=payload.category.strip(),
         status=OpportunityStatus.UNREVIEWED,
         source_id=source.id,
+        expires_at=payload.expires_at,
     )
     db.add(opportunity)
     db.flush()
@@ -79,6 +80,7 @@ def create_opportunity(
         "status": opportunity.status.value,
         "source_name": source.name,
         "source_url": source.canonical_url,
+        "expires_at": opportunity.expires_at,
     }
 
 
