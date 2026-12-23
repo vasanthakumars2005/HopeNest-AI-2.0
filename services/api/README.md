@@ -29,7 +29,7 @@ Interactive API documentation is available at http://localhost:8000/docs.
 - `PATCH /api/v1/auth/me` — update the display name with CSRF protection.
 - `POST /api/v1/auth/password` — change password with CSRF protection and revoke other active sessions.
 - `POST /api/v1/auth/logout` — revoke the current session; requires the CSRF header.
-- `GET /api/v1/opportunities` — list verified public opportunities only.
+- `GET /api/v1/opportunities` — list verified, non-expired public opportunities only.
 - `GET /api/v1/opportunities/review-queue` — list unreviewed opportunities for authorized reviewers.
 - `POST /api/v1/opportunities/{id}/reviews` — submit a review decision; requires verification permission and evidence for verified decisions.
 - `POST /api/v1/admin/opportunities` — submit an opportunity for review; requires content-management permission and CSRF validation.
