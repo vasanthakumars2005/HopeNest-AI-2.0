@@ -22,7 +22,7 @@ from app.core.session_security import (
 )
 from app.db.session import get_db
 from app.models.audit import AuditEvent
-from app.models.account_token import AccountTokenPurpose
+from app.models.account_token import AccountToken, AccountTokenPurpose
 from app.models.session import UserSession
 from app.models.user import User, UserRole
 from app.schemas.auth import (
@@ -107,11 +107,14 @@ def verify_email(payload: AccountTokenRequest, db: Session = Depends(get_db)) ->
 def resend_verification(payload: EmailAddressRequest, db: Session = Depends(get_db)) -> dict[str, str]:
     user = db.scalar(select(User).where(User.email == str(payload.email).lower(), User.is_active.is_(True)))
     if user is not None and not user.is_email_verified and get_settings().email_delivery_enabled:
-        db.add_all(db.scalars(select(__import__("app.models.account_token", fromlist=["AccountToken"]).AccountToken).where(
-            __import__("app.models.account_token", fromlist=["AccountToken"]).AccountToken.user_id == user.id,
-            __import__("app.models.account_token", fromlist=["AccountToken"]).AccountToken.purpose == AccountTokenPurpose.EMAIL_VERIFICATION,
-            __import__("app.models.account_token", fromlist=["AccountToken"]).AccountToken.consumed_at.is_(None),
-        )).all())
+        pending = db.scalars(select(AccountToken).where(
+            AccountToken.user_id == user.id,
+            AccountToken.purpose == AccountTokenPurpose.EMAIL_VERIFICATION,
+            AccountToken.consumed_at.is_(None),
+        )).all()
+        now = datetime.now(timezone.utc)
+        for record in pending:
+            record.consumed_at = now
         raw = issue_account_token(db, user_id=user.id, purpose=AccountTokenPurpose.EMAIL_VERIFICATION, lifetime=EMAIL_VERIFICATION_LIFETIME)
         db.commit()
         _send_account_link(user, purpose=AccountTokenPurpose.EMAIL_VERIFICATION, raw_token=raw)
