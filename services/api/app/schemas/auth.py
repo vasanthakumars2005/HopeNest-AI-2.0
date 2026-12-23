@@ -39,3 +39,7 @@ class ProfileUpdateRequest(BaseModel):
 
 class RoleUpdateRequest(BaseModel):
     role: str = Field(pattern="^(user|moderator|verification_team|administrator)$")
+
+
+class AccountStatusUpdateRequest(BaseModel):
+    is_active: bool
