@@ -23,3 +23,8 @@ class OpportunityResponse(BaseModel):
     last_checked_at: datetime | None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class PublicOpportunityResponse(OpportunityResponse):
+    source_name: str
+    source_url: HttpUrl
