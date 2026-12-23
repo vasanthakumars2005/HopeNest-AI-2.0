@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
@@ -47,6 +47,15 @@ def client():
                 status=OpportunityStatus.VERIFIED,
                 source_id=source.id,
                 discovered_at=datetime.now(timezone.utc),
+            ),
+            Opportunity(
+                title="Expired verified programme",
+                summary="A previously verified programme whose deadline has passed.",
+                category="education",
+                status=OpportunityStatus.VERIFIED,
+                source_id=source.id,
+                discovered_at=datetime.now(timezone.utc) - timedelta(days=30),
+                expires_at=datetime.now(timezone.utc) - timedelta(days=1),
             ),
             Opportunity(
                 title="Unreviewed programme",
