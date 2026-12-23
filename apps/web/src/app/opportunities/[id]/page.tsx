@@ -19,10 +19,18 @@ type Opportunity = {
   expires_at: string | null;
 };
 
+function csrfToken() {
+  const entry = document.cookie.split("; ").find(value => value.startsWith("hn_csrf="));
+  return entry ? decodeURIComponent(entry.slice("hn_csrf=".length)) : "";
+}
+
 export default function OpportunityDetailPage() {
   const params = useParams<{ id: string }>();
   const [item, setItem] = useState<Opportunity | null>(null);
   const [message, setMessage] = useState("Loading opportunity…");
+  const [saved, setSaved] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     fetch(`${API}/opportunities/id/${encodeURIComponent(params.id)}`)
@@ -33,6 +41,10 @@ export default function OpportunityDetailPage() {
       .then(data => {
         setItem(data);
         setMessage("");
+        fetch(`${API}/saved-opportunities`, { credentials: "include" })
+          .then(async savedResponse => savedResponse.ok ? await savedResponse.json() : [])
+          .then((list: Opportunity[]) => setSaved(list.some(value => value.id === data.id)))
+          .catch(() => setSaved(false));
       })
       .catch(reason => setMessage(reason instanceof Error ? reason.message : "Opportunity unavailable."));
   }, [params.id]);
@@ -51,7 +63,11 @@ export default function OpportunityDetailPage() {
             <div><dt>Last checked</dt><dd>{item.last_checked_at ? new Date(item.last_checked_at).toLocaleDateString() : "Not recorded"}</dd></div>
             <div><dt>Expiry</dt><dd>{item.expires_at ? new Date(item.expires_at).toLocaleDateString() : "No expiry date recorded"}</dd></div>
           </dl>
-          <a className="primary-button detail-source-button" href={item.source_url} target="_blank" rel="noreferrer">Open original source ↗</a>
+          <div className="detail-actions">
+            <button className="secondary-button" onClick={toggleSaved} disabled={saving}>{saving ? "Saving…" : saved ? "Remove saved" : "Save opportunity"}</button>
+            <a className="primary-button detail-source-button" href={item.source_url} target="_blank" rel="noreferrer">Open original source ↗</a>
+          </div>
+          {saveMessage && <p className="form-message" role="status">{saveMessage} {saveMessage.startsWith("Sign in") && <Link href="/login">Sign in ↗</Link>}</p>}
           <p className="detail-note">This page is an informational summary. Always confirm eligibility and current instructions with the original source.</p>
         </article>
       ) : <section className="auth-card"><p className="form-message" role="status">{message}</p><Link href="/opportunities">Return to the catalogue</Link></section>}
