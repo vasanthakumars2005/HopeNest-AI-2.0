@@ -15,6 +15,8 @@
 - [ ] Password reset and account recovery
 - [x] Initial role model and permission policy
 - [x] Server-side permission checks for verification and role management
+- [x] Super-admin role-management endpoint and screen
+- [x] One-time super-admin bootstrap command
 - [x] Audit events for account and review actions
 - [ ] MFA, session administration and full audit controls
 - [ ] Privileged-account MFA
