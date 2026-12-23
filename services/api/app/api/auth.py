@@ -16,6 +16,7 @@ from app.core.session_security import (
     generate_csrf_token,
     generate_session_token,
     get_current_user,
+    require_csrf,
 )
 from app.db.session import get_db
 from app.models.audit import AuditEvent
