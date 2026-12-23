@@ -33,7 +33,7 @@ export default function HomePage() {
           <a href="#discover">Discover</a>
           <a href="#principles">Our promise</a>
         </nav>
-        <a className="nav-cta" href="#discover">Explore opportunities <span aria-hidden="true">↗</span></a>
+        <div className="nav-actions"><a className="nav-login" href="/login">Sign in</a><a className="nav-cta" href="/register">Create account <span aria-hidden="true">↗</span></a></div>
       </header>
 
       <section className="hero">
