@@ -88,6 +88,12 @@ export default function AccountPage() {
               <div><dt>Account role</dt><dd>{account.role.replaceAll("_", " ")}</dd></div>
               <div><dt>Email status</dt><dd>{account.is_email_verified ? "Verified" : "Verification pending"}</dd></div>
             </dl>
+            <div className="account-links">
+              <Link href="/opportunities">Browse opportunities</Link>
+              {["verification_team", "administrator", "super_administrator"].includes(account.role) && <Link href="/review">Verification queue</Link>}
+              {["administrator", "super_administrator"].includes(account.role) && <Link href="/submit">Submit opportunity</Link>}
+              {account.role === "super_administrator" && <Link href="/admin/users">Manage users</Link>}
+            </div>
             {editing ? (
               <form className="profile-edit-form" onSubmit={saveProfile}>
                 <label htmlFor="profile-name">Display name</label>
