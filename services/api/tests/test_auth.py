@@ -38,7 +38,7 @@ def client():
 
 def test_registration_hashes_password_and_assigns_basic_role(client):
     response = client.post(
-        "/auth/register",
+        "/api/v1/auth/register",
         json={
             "email": "person@example.com",
             "password": "a-very-strong-test-password",
@@ -69,14 +69,14 @@ def test_registration_rejects_duplicate_email(client):
         "password": "a-very-strong-test-password",
         "display_name": "Hope User",
     }
-    assert client.post("/auth/register", json=payload).status_code == 201
-    response = client.post("/auth/register", json=payload)
+    assert client.post("/api/v1/auth/register", json=payload).status_code == 201
+    response = client.post("/api/v1/auth/register", json=payload)
     assert response.status_code == 409
 
 
 def test_registration_rejects_short_password(client):
     response = client.post(
-        "/auth/register",
+        "/api/v1/auth/register",
         json={
             "email": "short@example.com",
             "password": "tiny",
@@ -88,7 +88,7 @@ def test_registration_rejects_short_password(client):
 
 def test_registration_rejects_blank_display_name(client):
     response = client.post(
-        "/auth/register",
+        "/api/v1/auth/register",
         json={
             "email": "blank-name@example.com",
             "password": "a-very-strong-test-password",
