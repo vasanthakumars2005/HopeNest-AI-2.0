@@ -66,31 +66,6 @@ async def api_root() -> dict[str, str]:
 
 
 @app.middleware("http")
-async def protect_staging_api(request, call_next):
-    if settings.app_env.lower() == "production" and request.url.path not in {"/health", "/ready"}:
-        username = settings.staging_basic_auth_user
-        password = settings.staging_basic_auth_password
-        if not username or not password:
-            from starlette.responses import PlainTextResponse
-            return PlainTextResponse("Staging access is not configured.", status_code=503)
-        authorization = request.headers.get("authorization", "")
-        supplied = ""
-        try:
-            if authorization.startswith("Basic "):
-                supplied = base64.b64decode(authorization[6:], validate=True).decode("utf-8")
-        except (ValueError, UnicodeDecodeError):
-            supplied = ""
-        if not hmac.compare_digest(supplied, f"{username}:{password}"):
-            from starlette.responses import PlainTextResponse
-            return PlainTextResponse(
-                "Authentication required.",
-                status_code=401,
-                headers={"WWW-Authenticate": 'Basic realm="HopeNest AI staging", charset="UTF-8"'},
-            )
-    return await call_next(request)
-
-
-@app.middleware("http")
 async def add_security_headers(request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
