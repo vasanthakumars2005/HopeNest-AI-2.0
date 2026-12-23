@@ -28,6 +28,7 @@ Interactive API documentation is available at http://localhost:8000/docs.
 - `GET /api/v1/auth/me` — return the signed-in account.
 - `POST /api/v1/auth/logout` — revoke the current session; requires the CSRF header.
 - `GET /api/v1/opportunities` — list verified public opportunities only.
+- `POST /api/v1/opportunities/{id}/reviews` — submit a review decision; requires verification permission and evidence for verified decisions.
 
 ## Checks
 
