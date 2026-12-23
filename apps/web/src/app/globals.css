@@ -182,3 +182,17 @@ footer p { margin: 0; color: #849087; font-size: 10px; }
 .submit-card { width: min(100%, 560px); }
 .submit-card .auth-form textarea { min-height: 100px; padding: 12px; border: 1px solid #dce4dc; border-radius: 5px; background: #fcfdfb; color: var(--ink); font: inherit; font-size: 12px; resize: vertical; }
 .submit-card .auth-form select { height: 43px; padding: 0 12px; border: 1px solid #dce4dc; border-radius: 5px; background: #fcfdfb; color: var(--ink); font: inherit; font-size: 12px; }
+
+
+.admin-users-content { max-width: 980px; margin: 0 auto; padding: 35px 30px 80px; }
+.admin-user-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 20px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+.admin-user-identity strong, .admin-user-identity span, .admin-user-identity small { display: block; }
+.admin-user-identity strong { font-size: 12px; }
+.admin-user-identity span { margin-top: 4px; color: #687873; font-size: 10px; }
+.admin-user-identity small { margin-top: 5px; color: #89958e; font-size: 9px; }
+.admin-role-controls { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+.admin-role-controls select { max-width: 170px; height: 36px; padding: 0 9px; border: 1px solid #dce4dc; border-radius: 5px; background: #fff; color: var(--ink); font: inherit; font-size: 10px; text-transform: capitalize; }
+.admin-role-controls button { padding: 9px 12px; font-size: 10px; }
+.admin-role-controls small { color: #68846e; font-size: 9px; }
+.admin-role-label { color: #5d7564; font-size: 10px; font-weight: 700; text-transform: capitalize; }
+@media (max-width: 620px) { .admin-users-content { padding: 25px 6% 55px; } .admin-user-row { align-items: flex-start; flex-direction: column; } .admin-role-controls { justify-content: flex-start; } }
