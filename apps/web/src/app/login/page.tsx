@@ -24,7 +24,7 @@ export default function LoginPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail ?? "Unable to sign in.");
-      window.location.href = "/";
+      window.location.href = "/account";
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to sign in.");
     } finally {
