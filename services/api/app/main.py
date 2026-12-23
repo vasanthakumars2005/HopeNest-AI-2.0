@@ -35,3 +35,15 @@ async def health() -> dict[str, str]:
 @app.get("/api/v1", tags=["system"])
 async def api_root() -> dict[str, str]:
     return {"name": "HopeNest AI 2.0", "api_version": "v1", "status": "foundation"}
+
+
+@app.middleware("http")
+async def add_security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    if get_settings().app_env.lower() == "production":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
