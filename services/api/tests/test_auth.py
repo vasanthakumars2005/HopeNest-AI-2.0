@@ -179,7 +179,7 @@ def test_phone_registration_and_pin_login(client):
         "pin": "650291",
     })
     assert signed_in.status_code == 200
-    assert "hopenest_session" in signed_in.cookies or "hopenest_session" in signed_in.headers.get("set-cookie", "")
+    assert "hn_session" in signed_in.cookies
 
 
 def test_pin_lockout_after_five_failed_attempts(client):
