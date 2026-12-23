@@ -18,6 +18,7 @@ from app.core.session_security import (
     get_current_user,
 )
 from app.db.session import get_db
+from app.models.audit import AuditEvent
 from app.models.session import UserSession
 from app.models.user import User, UserRole
 from app.schemas.auth import LoginRequest, RegisterRequest, UserResponse
@@ -48,6 +49,14 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
         is_email_verified=False,
     )
     db.add(user)
+    db.flush()
+    db.add(AuditEvent(
+        actor_user_id=user.id,
+        action="account.registered",
+        entity_type="user",
+        entity_id=str(user.id),
+        event_data={},
+    ))
     try:
         db.commit()
     except IntegrityError:
@@ -83,6 +92,13 @@ def login(
         expires_at=now + SESSION_LIFETIME,
     )
     db.add(session)
+    db.add(AuditEvent(
+        actor_user_id=user.id,
+        action="account.signed_in",
+        entity_type="user",
+        entity_id=str(user.id),
+        event_data={},
+    ))
     db.commit()
 
     secure_cookie = get_settings().app_env.lower() not in {"development", "test"}
@@ -129,6 +145,13 @@ def logout(
     )
     if record is not None and record.user_id == current_user.id and record.revoked_at is None:
         record.revoked_at = datetime.now(timezone.utc)
+        db.add(AuditEvent(
+            actor_user_id=current_user.id,
+            action="account.signed_out",
+            entity_type="user",
+            entity_id=str(current_user.id),
+            event_data={},
+        ))
         db.commit()
 
     response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", httponly=True, samesite="lax")
