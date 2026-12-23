@@ -47,6 +47,7 @@ export default function LoginPage() {
           {message && <p className="form-message" role="alert">{message}</p>}
           <button className="primary-button auth-submit" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"} <span aria-hidden="true">↗</span></button>
         </form>
+        <p className="auth-switch"><Link href="/forgot-password">Forgot your password?</Link></p>
         <p className="auth-switch">New to HopeNest? <Link href="/register">Create an account</Link></p>
       </section>
       <p className="auth-footnote">Your next step can start here.</p>
