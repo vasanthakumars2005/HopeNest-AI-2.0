@@ -162,3 +162,36 @@ def update_user_role(
     db.commit()
     db.refresh(target)
     return target
+
+
+@router.get("/audit-events")
+def list_audit_events(
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    action: str | None = Query(default=None, min_length=3, max_length=100),
+    entity_type: str | None = Query(default=None, min_length=2, max_length=80),
+    actor: User = Depends(require_permission("audit:read")),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """Expose a paginated, read-only audit trail to authorized administrators."""
+    statement = select(AuditEvent).order_by(
+        AuditEvent.created_at.desc(), AuditEvent.id.desc()
+    )
+    if action:
+        statement = statement.where(AuditEvent.action == action.strip())
+    if entity_type:
+        statement = statement.where(AuditEvent.entity_type == entity_type.strip())
+
+    events = db.scalars(statement.limit(limit).offset(offset)).all()
+    return [
+        {
+            "id": event.id,
+            "actor_user_id": event.actor_user_id,
+            "action": event.action,
+            "entity_type": event.entity_type,
+            "entity_id": event.entity_id,
+            "event_data": event.event_data,
+            "created_at": event.created_at,
+        }
+        for event in events
+    ]
