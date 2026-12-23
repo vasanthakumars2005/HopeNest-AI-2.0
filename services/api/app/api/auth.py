@@ -22,7 +22,9 @@ from app.db.session import get_db
 from app.models.audit import AuditEvent
 from app.models.session import UserSession
 from app.models.user import User, UserRole
-from app.schemas.auth import LoginRequest, ProfileUpdateRequest, RegisterRequest, UserResponse
+from app.schemas.auth import (
+    LoginRequest, PasswordChangeRequest, ProfileUpdateRequest, RegisterRequest, UserResponse,
+)
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
@@ -128,6 +130,47 @@ def login(
 def me(current_user: User = Depends(get_current_user)) -> User:
     return current_user
 
+
+
+
+@router.post("/password")
+def change_password(
+    payload: PasswordChangeRequest,
+    session_token: str | None = Cookie(default=None, alias=SESSION_COOKIE_NAME),
+    current_user: User = Depends(get_current_user),
+    _csrf: None = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> dict[str, str | int]:
+    if not verify_password(payload.current_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect.",
+        )
+
+    current_digest = digest_session_token(session_token or "")
+    active_sessions = db.scalars(
+        select(UserSession).where(
+            UserSession.user_id == current_user.id,
+            UserSession.revoked_at.is_(None),
+        )
+    ).all()
+    now = datetime.now(timezone.utc)
+    revoked_count = 0
+    for session in active_sessions:
+        if session.token_hash != current_digest:
+            session.revoked_at = now
+            revoked_count += 1
+
+    current_user.password_hash = hash_password(payload.new_password)
+    db.add(AuditEvent(
+        actor_user_id=current_user.id,
+        action="account.password_changed",
+        entity_type="user",
+        entity_id=str(current_user.id),
+        event_data={"other_sessions_revoked": revoked_count},
+    ))
+    db.commit()
+    return {"status": "password_changed", "other_sessions_revoked": revoked_count}
 
 
 @router.patch("/me", response_model=UserResponse)
