@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
 
 class OpportunitySourceResponse(BaseModel):
@@ -37,6 +37,11 @@ class OpportunityCreateRequest(BaseModel):
     source_name: str = Field(min_length=2, max_length=160)
     source_url: HttpUrl
     source_type: str = Field(default="official", pattern="^(official|government|education|employer|community|other)$")
+
+    @field_validator("title", "summary", "category", "source_name", mode="before")
+    @classmethod
+    def trim_text_fields(cls, value: str) -> str:
+        return value.strip() if isinstance(value, str) else value
 
 
 class OpportunityCreatedResponse(BaseModel):
