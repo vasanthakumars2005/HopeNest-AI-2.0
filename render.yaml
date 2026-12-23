@@ -6,7 +6,6 @@ services:
     plan: 0.5c-512mb
     rootDir: services/api
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /ready
     envVars:
       - key: APP_ENV
         value: production
