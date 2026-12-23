@@ -21,6 +21,7 @@ class OpportunityResponse(BaseModel):
     source_id: int
     discovered_at: datetime
     last_checked_at: datetime | None
+    expires_at: datetime | None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -36,6 +37,7 @@ class OpportunityCreateRequest(BaseModel):
     category: str = Field(min_length=2, max_length=80)
     source_name: str = Field(min_length=2, max_length=160)
     source_url: HttpUrl
+    expires_at: datetime | None = None
     source_type: str = Field(default="official", pattern="^(official|government|education|employer|community|other)$")
 
     @field_validator("title", "summary", "category", "source_name", mode="before")
