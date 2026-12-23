@@ -5,6 +5,7 @@ RUN addgroup --system app && adduser --system --ingroup app app
 COPY pyproject.toml ./
 COPY app ./app
 COPY migrations ./migrations
+COPY scripts ./scripts
 COPY alembic.ini ./
 RUN python -m pip install --upgrade pip && pip install .
 USER app
