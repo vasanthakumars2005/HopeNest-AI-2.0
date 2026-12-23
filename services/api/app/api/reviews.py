@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.permissions import require_permission
+from app.core.session_security import require_csrf
 from app.db.session import get_db
 from app.models.audit import AuditEvent
 from app.models.opportunity import Opportunity, OpportunitySource, OpportunityStatus
@@ -57,6 +58,7 @@ def submit_opportunity_review(
     payload: OpportunityReviewCreate,
     db: Session = Depends(get_db),
     reviewer: User = Depends(require_permission("opportunities:evidence:review")),
+    _csrf: None = Depends(require_csrf),
 ) -> OpportunityReview:
     opportunity = db.get(Opportunity, opportunity_id)
     if opportunity is None:
