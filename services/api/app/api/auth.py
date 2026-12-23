@@ -7,6 +7,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.account_tokens import EMAIL_VERIFICATION_LIFETIME, PASSWORD_RESET_LIFETIME, consume_account_token, issue_account_token
+from app.core.email import send_account_email
 from app.core.security import hash_password, verify_password
 from app.core.session_security import (
     CSRF_COOKIE_NAME,
@@ -20,10 +22,11 @@ from app.core.session_security import (
 )
 from app.db.session import get_db
 from app.models.audit import AuditEvent
+from app.models.account_token import AccountTokenPurpose
 from app.models.session import UserSession
 from app.models.user import User, UserRole
 from app.schemas.auth import (
-    LoginRequest, PasswordChangeRequest, ProfileUpdateRequest, RegisterRequest, SessionResponse, UserResponse,
+    AccountTokenRequest, EmailAddressRequest, LoginRequest, PasswordChangeRequest, PasswordResetRequest, ProfileUpdateRequest, RegisterRequest, SessionResponse, UserResponse,
 )
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
@@ -70,6 +73,77 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> User:
         ) from None
     db.refresh(user)
     return user
+
+
+def _send_account_link(user: User, *, purpose: AccountTokenPurpose, raw_token: str) -> None:
+    settings = get_settings()
+    path = "verify-email" if purpose == AccountTokenPurpose.EMAIL_VERIFICATION else "reset-password"
+    subject = "Verify your HopeNest email" if purpose == AccountTokenPurpose.EMAIL_VERIFICATION else "Reset your HopeNest password"
+    action = "verify your email address" if purpose == AccountTokenPurpose.EMAIL_VERIFICATION else "reset your password"
+    url = f"{settings.frontend_base_url.rstrip('/')}/{path}?token={raw_token}"
+    send_account_email(
+        recipient=user.email,
+        subject=subject,
+        body=f"Hello {user.display_name},\n\nUse this secure link to {action}:\n{url}\n\n"
+        "If you did not request this, you can ignore this email.\n",
+    )
+
+
+@router.post("/verify-email")
+def verify_email(payload: AccountTokenRequest, db: Session = Depends(get_db)) -> dict[str, str]:
+    token = consume_account_token(db, raw_token=payload.token, purpose=AccountTokenPurpose.EMAIL_VERIFICATION)
+    if token is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This verification link is invalid or expired.")
+    user = db.get(User, token.user_id)
+    if user is None or not user.is_active:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This verification link is invalid or expired.")
+    user.is_email_verified = True
+    db.add(AuditEvent(actor_user_id=user.id, action="account.email_verified", entity_type="user", entity_id=str(user.id), event_data={}))
+    db.commit()
+    return {"status": "email_verified"}
+
+
+@router.post("/resend-verification", status_code=status.HTTP_202_ACCEPTED)
+def resend_verification(payload: EmailAddressRequest, db: Session = Depends(get_db)) -> dict[str, str]:
+    user = db.scalar(select(User).where(User.email == str(payload.email).lower(), User.is_active.is_(True)))
+    if user is not None and not user.is_email_verified and get_settings().email_delivery_enabled:
+        db.add_all(db.scalars(select(__import__("app.models.account_token", fromlist=["AccountToken"]).AccountToken).where(
+            __import__("app.models.account_token", fromlist=["AccountToken"]).AccountToken.user_id == user.id,
+            __import__("app.models.account_token", fromlist=["AccountToken"]).AccountToken.purpose == AccountTokenPurpose.EMAIL_VERIFICATION,
+            __import__("app.models.account_token", fromlist=["AccountToken"]).AccountToken.consumed_at.is_(None),
+        )).all())
+        raw = issue_account_token(db, user_id=user.id, purpose=AccountTokenPurpose.EMAIL_VERIFICATION, lifetime=EMAIL_VERIFICATION_LIFETIME)
+        db.commit()
+        _send_account_link(user, purpose=AccountTokenPurpose.EMAIL_VERIFICATION, raw_token=raw)
+    return {"message": "If the account can receive a verification email, instructions will be sent."}
+
+
+@router.post("/password/forgot", status_code=status.HTTP_202_ACCEPTED)
+def forgot_password(payload: EmailAddressRequest, db: Session = Depends(get_db)) -> dict[str, str]:
+    user = db.scalar(select(User).where(User.email == str(payload.email).lower(), User.is_active.is_(True)))
+    if user is not None and get_settings().email_delivery_enabled:
+        raw = issue_account_token(db, user_id=user.id, purpose=AccountTokenPurpose.PASSWORD_RESET, lifetime=PASSWORD_RESET_LIFETIME)
+        db.commit()
+        _send_account_link(user, purpose=AccountTokenPurpose.PASSWORD_RESET, raw_token=raw)
+    return {"message": "If an active account matches that address, password reset instructions will be sent."}
+
+
+@router.post("/password/reset")
+def reset_password(payload: PasswordResetRequest, db: Session = Depends(get_db)) -> dict[str, str]:
+    token = consume_account_token(db, raw_token=payload.token, purpose=AccountTokenPurpose.PASSWORD_RESET)
+    if token is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This reset link is invalid or expired.")
+    user = db.get(User, token.user_id)
+    if user is None or not user.is_active:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This reset link is invalid or expired.")
+    user.password_hash = hash_password(payload.new_password)
+    now = datetime.now(timezone.utc)
+    sessions = db.scalars(select(UserSession).where(UserSession.user_id == user.id, UserSession.revoked_at.is_(None))).all()
+    for session in sessions:
+        session.revoked_at = now
+    db.add(AuditEvent(actor_user_id=user.id, action="account.password_reset", entity_type="user", entity_id=str(user.id), event_data={"sessions_revoked": len(sessions)}))
+    db.commit()
+    return {"status": "password_reset", "sessions_revoked": len(sessions)}
 
 
 @router.post("/login", response_model=UserResponse)
