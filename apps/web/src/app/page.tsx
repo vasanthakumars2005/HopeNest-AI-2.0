@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const categories = [
   {
     number: "01",
@@ -25,15 +27,15 @@ export default function HomePage() {
   return (
     <main>
       <header className="topbar">
-        <a className="brand" href="/" aria-label="HopeNest home">
+        <Link className="brand" href="/" aria-label="HopeNest home">
           <span className="brand-mark">H</span>
           <span>HopeNest <span className="brand-light">AI 2.0</span></span>
-        </a>
+        </Link>
         <nav aria-label="Main navigation">
           <a href="#discover">Discover</a>
           <a href="#principles">Our promise</a>
         </nav>
-        <div className="nav-actions"><a className="nav-login" href="/login">Sign in</a><a className="nav-cta" href="/register">Create account <span aria-hidden="true">↗</span></a></div>
+        <div className="nav-actions"><Link className="nav-login" href="/login">Sign in</Link><Link className="nav-cta" href="/register">Create account <span aria-hidden="true">↗</span></Link></div>
       </header>
 
       <section className="hero">
@@ -45,7 +47,7 @@ export default function HomePage() {
             opportunities — with clearer information and sources you can trust.
           </p>
           <div className="hero-actions">
-            <a className="primary-button" href="/opportunities">Explore what’s possible <span aria-hidden="true">↗</span></a>
+            <Link className="primary-button" href="/opportunities">Explore what’s possible <span aria-hidden="true">↗</span></Link>
             <a className="text-link" href="#principles">How HopeNest works <span aria-hidden="true">→</span></a>
           </div>
           <p className="hero-note">Essential information should be easier for everyone to find.</p>
