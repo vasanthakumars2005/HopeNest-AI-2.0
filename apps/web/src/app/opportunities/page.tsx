@@ -5,6 +5,8 @@ import Link from "next/link";
 
 const API = "/api/v1";
 
+type CurrentUser = { id: number; display_name: string; role: string };
+
 type Opportunity = {
   id: number;
   title: string;
@@ -24,8 +26,14 @@ export default function OpportunitiesPage() {
   const [category, setCategory] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
 
   useEffect(() => {
+    fetch(`${API}/auth/me`, { credentials: "include", cache: "no-store" })
+      .then(response => response.ok ? response.json() as Promise<CurrentUser> : null)
+      .then(setCurrentUser)
+      .catch(() => setCurrentUser(null));
+
     fetch(`${API}/opportunities?limit=100`)
       .then(async response => {
         if (!response.ok) throw new Error("The opportunity catalogue is temporarily unavailable.");
@@ -51,7 +59,7 @@ export default function OpportunitiesPage() {
       <header className="topbar">
         <Link className="brand" href="/"><span className="brand-mark">H</span><span>HopeNest <span className="brand-light">AI 2.0</span></span></Link>
         <nav><Link href="/">Home</Link><Link href="/account">My account</Link></nav>
-        <Link className="nav-cta" href="/login">Sign in ↗</Link>
+        {currentUser ? <span className="nav-cta" aria-label={`Signed in as ${currentUser.display_name}`}>Hi, {currentUser.display_name}</span> : <Link className="nav-cta" href="/login">Sign in ↗</Link>}
       </header>
       <section className="opportunities-intro">
         <div className="eyebrow"><span className="status-dot" /> Source-aware discovery</div>
