@@ -21,3 +21,7 @@ class UserResponse(BaseModel):
     is_email_verified: bool
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class ProfileUpdateRequest(BaseModel):
+    display_name: str = Field(min_length=2, max_length=80)
