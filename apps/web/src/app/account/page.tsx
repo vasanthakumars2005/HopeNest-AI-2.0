@@ -14,7 +14,6 @@ type Account = {
   display_name: string;
   role: string;
   is_active: boolean;
-  is_email_verified: boolean;
 };
 
 function readCookie(name: string): string {
@@ -142,7 +141,6 @@ export default function AccountPage() {
             <dl className="account-details">
               <div><dt>Email</dt><dd>{account.email}</dd></div>
               <div><dt>Account role</dt><dd>{account.role.replaceAll("_", " ")}</dd></div>
-              <div><dt>Email status</dt><dd>{account.is_email_verified ? "Verified" : "Verification pending"}</dd></div>
             </dl>
             <section className="saved-opportunities">
               <h2>Saved opportunities</h2>
