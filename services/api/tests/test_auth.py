@@ -84,3 +84,15 @@ def test_registration_rejects_short_password(client):
         },
     )
     assert response.status_code == 422
+
+
+def test_registration_rejects_blank_display_name(client):
+    response = client.post(
+        "/auth/register",
+        json={
+            "email": "blank-name@example.com",
+            "password": "a-very-strong-test-password",
+            "display_name": "  ",
+        },
+    )
+    assert response.status_code == 422
