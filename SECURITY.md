@@ -15,6 +15,8 @@ This repository is an early development foundation, not a production-ready servi
 Implemented foundations include:
 - Argon2id password hashing;
 - opaque server-side sessions with hashed token storage and revocation;
+- password changes that revoke other active sessions;
+- account suspension that revokes active sessions;
 - HttpOnly, SameSite session cookies;
 - double-submit CSRF validation on implemented cookie-authenticated mutations;
 - server-side role permission checks on reviewer routes;
