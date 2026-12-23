@@ -6,7 +6,6 @@ COPY pyproject.toml ./
 COPY app ./app
 COPY migrations ./migrations
 COPY alembic.ini ./
-COPY scripts ./scripts
 RUN python -m pip install --upgrade pip && pip install .
 USER app
 EXPOSE 8000
