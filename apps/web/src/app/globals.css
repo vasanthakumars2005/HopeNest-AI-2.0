@@ -306,3 +306,41 @@ footer p { margin: 0; color: #849087; font-size: 10px; }
 .login-panel-bottom a { color:#6c8971; font-weight:700; }
 @media(max-width:900px) { .login-page { padding:18px 3%; } .login-panel { padding:42px 32px 24px; } .login-story { padding-left:6%; padding-right:6%; } .login-story-copy h1 { font-size:52px; } }
 @media(max-width:680px) { .login-page { padding:14px 12px; } .login-brand { margin:0 0 14px 5px; } .login-layout { display:block; min-height:0; border-radius:14px; } .login-story { min-height:390px; padding:25px 25px 20px; } .login-story-copy { margin-top:35px; } .login-story-copy h1 { font-size:47px; } .login-story-copy p { max-width:330px; font-size:11px; } .login-illustration { height:175px; margin-top:-8px; transform:scale(.78); transform-origin:top center; } .login-story-footer { margin-top:-30px; font-size:7px; } .login-panel { padding:38px 25px 20px; } .login-panel-heading h2 { font-size:37px; } .login-panel-bottom { margin-top:35px; } }
+
+/* HopeNest royal blue and sky-blue console palette */
+.console-auth-page { background:#f2f7ff; color:#172b4d; }
+.console-auth-topbar { border-bottom-color:#dce8f8; }
+.console-auth-symbol { background:linear-gradient(145deg,#1749a5,#287bdc); box-shadow:0 6px 16px #1c5db52b; }
+.console-auth-brand small { color:#7d9bc3; }
+.console-auth-top-actions a { border-color:#d4e2f4; color:#174b91; background:#fff; }
+.console-auth-top-actions b { color:#398de5; }
+.console-auth-aside { background:radial-gradient(ellipse at 78% 20%,#347dd8 0%,transparent 42%),linear-gradient(145deg,#102d67 0%,#174b9b 52%,#258bd1 100%); }
+.console-auth-aside:before { background-image:linear-gradient(#b9d9ff 1px,transparent 1px),linear-gradient(90deg,#b9d9ff 1px,transparent 1px); opacity:.12; }
+.orb-one { border-color:#c8e5ff35; box-shadow:0 0 0 35px #a8d6ff0a,0 0 0 75px #a8d6ff07; }
+.orb-two { background:radial-gradient(circle,#b9e3ff26,transparent 68%); }
+.console-aside-label { color:#c8e5ff; }
+.console-aside-label span { background:#8ed5ff; box-shadow:0 0 0 5px #8ed5ff25; }
+.console-aside-content h1 em { color:#91d6ff; }
+.console-aside-content > p { color:#d0e5ff; }
+.console-feature-icon { border-color:#d7edff2b; background:#d7edff12; color:#a9ddff; }
+.console-feature-list strong { color:#f5faff; }
+.console-feature-list small { color:#c0d8f4; }
+.console-aside-bottom { color:#b4d3f4; }
+.console-register-spark { border-color:#d5eaff; background:#edf6ff; color:#2375ce; }
+.console-register-card h2 { color:#153a70; }
+.console-register-subtitle { color:#748ba9; }
+.console-register-form > label,.console-register-password-heading label { color:#36577f; }
+.console-register-input { border-color:#d8e5f4; background:#fff; }
+.console-register-input:focus-within { border-color:#5aa8ef; box-shadow:0 0 0 3px #e5f3ff; }
+.console-register-input > span { color:#77a7d4; }
+.console-register-input input { color:#18385f; }
+.console-register-input button { color:#2478cb; }
+.console-register-password-heading > span,.console-register-hint { color:#8299b5; }
+.console-register-submit { background:linear-gradient(105deg,#174da5,#278de0); box-shadow:0 9px 20px #1d65b52b; color:#fff; }
+.console-register-submit:hover { box-shadow:0 12px 24px #1d65b53b; }
+.console-register-terms { color:#8295ad; }
+.console-register-footer { border-top-color:#e4edf8; }
+.console-register-footer a { color:#2478cb; }
+.console-main-foot { color:#849ab6; }
+.console-main-foot i { color:#3a9ae8; }
+@media(max-width:680px) { .console-auth-page { background:#f2f7ff; } }
