@@ -60,6 +60,7 @@ API health endpoint: http://localhost:8000/health
 
 - `/` — public landing page.
 - `/opportunities` — verified-only opportunity catalogue with source links.
+- `/opportunities/[id]` — verified opportunity detail and original source link.
 - `/register` — account registration.
 - `/login` — sign-in.
 - `/account` — authenticated account overview, profile name editing and sign-out.
