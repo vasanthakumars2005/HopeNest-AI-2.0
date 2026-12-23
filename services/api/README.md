@@ -32,6 +32,9 @@ Interactive API documentation is available at http://localhost:8000/docs.
 - `POST /api/v1/auth/logout` — revoke the current session; requires the CSRF header.
 - `GET /api/v1/opportunities` — list verified, non-expired public opportunities only.
 - `GET /api/v1/opportunities/id/{id}` — fetch one verified, non-expired opportunity.
+- `GET /api/v1/saved-opportunities` — list the signed-in user’s saved, currently available opportunities.
+- `POST /api/v1/saved-opportunities/{id}` — save a verified opportunity; requires CSRF validation.
+- `DELETE /api/v1/saved-opportunities/{id}` — remove a saved opportunity; requires CSRF validation.
 - `GET /api/v1/opportunities/review-queue` — list unreviewed opportunities for authorized reviewers.
 - `POST /api/v1/opportunities/{id}/reviews` — submit a review decision; requires verification permission and evidence for verified decisions.
 - `POST /api/v1/admin/opportunities` — submit an opportunity for review; requires content-management permission and CSRF validation.
