@@ -4,18 +4,22 @@
 - [x] Create repository and baseline documentation
 - [x] Scaffold Next.js web app
 - [x] Scaffold FastAPI service and health endpoint
-- [ ] Add CI, formatting and automated checks
-- [ ] Add database migrations and configuration
+- [x] Add CI and automated API test workflow
+- [ ] Add formatting/lint checks
+- [x] Add database configuration and initial Alembic migration
 
 ## Phase 2 — Identity and access
-- [ ] Registration and email verification
-- [ ] Secure sign-in, sign-out and session revocation
+- [x] Basic registration with password hashing
+- [ ] Email verification and resend flow
+- [x] Secure sign-in, sign-out and session revocation foundation
 - [ ] Password reset and account recovery
-- [ ] Role-based access control and audit events
+- [x] Initial role model and permission policy
+- [ ] Enforced privileged route authorization and audit events
 - [ ] Privileged-account MFA
 
 ## Phase 3 — Opportunity catalogue
-- [ ] Opportunity and source data model
+- [x] Opportunity and source data model
+- [x] Initial verified-only public catalogue endpoint
 - [ ] Search, filters and detail pages
 - [ ] Source attribution and freshness indicators
 - [ ] Expiry and duplicate handling
@@ -37,3 +41,8 @@
 - [ ] Admin dashboards and operational metrics
 - [ ] Accessibility, privacy and security review
 - [ ] Load testing, backups and deployment automation
+
+
+## Current implementation snapshot
+
+The repository now includes the web landing page, registration/sign-in/account screens, FastAPI service, user/session models, role policy, opportunity/source models, initial migration and a CI workflow. Automated CI completion has not yet been confirmed. Email verification, password recovery, MFA, full admin workflows and real opportunity ingestion are not implemented yet.
