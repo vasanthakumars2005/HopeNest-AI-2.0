@@ -171,3 +171,17 @@ def test_password_forgot_response_does_not_disclose_account_existence(client):
     )
     assert response.status_code == 202
     assert "If an active account matches" in response.json()["message"]
+
+
+def test_unverified_account_cannot_sign_in(client):
+    client.post("/api/v1/auth/register", json={
+        "email": "pending@example.com",
+        "password": "a-very-strong-test-password",
+        "display_name": "Pending User",
+    })
+    response = client.post("/api/v1/auth/login", json={
+        "email": "pending@example.com",
+        "password": "a-very-strong-test-password",
+    })
+    assert response.status_code == 403
+    assert "verify your email" in response.json()["detail"].lower()
