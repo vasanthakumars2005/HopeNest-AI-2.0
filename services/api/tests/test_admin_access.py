@@ -36,3 +36,10 @@ def test_opportunity_intake_requires_content_management_permission():
         )
 
     assert response.status_code == 401
+
+
+def test_user_directory_requires_super_admin_permission():
+    with TestClient(app) as client:
+        response = client.get("/api/v1/admin/users")
+
+    assert response.status_code == 401
