@@ -25,8 +25,10 @@
 - [ ] Expiry and duplicate handling
 
 ## Phase 4 — Verification and moderation
-- [ ] Evidence submission and review queue
-- [ ] Human verification workflow
+- [x] Evidence submission and permission-protected review endpoint
+- [x] Human verification decision updates opportunity status
+- [x] Audit and review-history persistence models
+- [ ] Reviewer queue UI and full audit administration
 - [ ] Reviewer history and appeal/reporting workflow
 - [ ] Scheduled source rechecks
 
