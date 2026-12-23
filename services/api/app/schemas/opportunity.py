@@ -28,3 +28,24 @@ class OpportunityResponse(BaseModel):
 class PublicOpportunityResponse(OpportunityResponse):
     source_name: str
     source_url: HttpUrl
+
+
+from pydantic import Field
+
+
+class OpportunityCreateRequest(BaseModel):
+    title: str = Field(min_length=5, max_length=180)
+    summary: str = Field(min_length=20, max_length=10000)
+    category: str = Field(min_length=2, max_length=80)
+    source_name: str = Field(min_length=2, max_length=160)
+    source_url: HttpUrl
+    source_type: str = Field(default="official", pattern="^(official|government|education|employer|community|other)$")
+
+
+class OpportunityCreatedResponse(BaseModel):
+    id: int
+    title: str
+    category: str
+    status: str
+    source_name: str
+    source_url: HttpUrl
