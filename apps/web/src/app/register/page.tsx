@@ -24,7 +24,7 @@ export default function RegisterPage() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail ?? "Registration failed.");
-      window.location.assign("/login");
+      window.location.assign(`/verify-email?email=${encodeURIComponent(email)}`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Registration failed.");
     } finally {
