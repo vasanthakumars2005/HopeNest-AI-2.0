@@ -37,12 +37,14 @@ def client():
                 password_hash=hash_password("super-admin-password-123"),
                 display_name="Root Admin",
                 role=UserRole.SUPER_ADMINISTRATOR,
+                is_email_verified=True,
             ),
             User(
                 email="member@example.com",
                 password_hash=hash_password("member-password-12345"),
                 display_name="Community Member",
                 role=UserRole.USER,
+                is_email_verified=True,
             ),
         ])
         db.commit()
