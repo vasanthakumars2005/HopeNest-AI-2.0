@@ -25,7 +25,6 @@ class UserResponse(BaseModel):
     display_name: str
     role: str
     is_active: bool
-    is_email_verified: bool
 
     model_config = ConfigDict(from_attributes=True)
 
