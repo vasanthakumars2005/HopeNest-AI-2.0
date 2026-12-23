@@ -26,6 +26,7 @@ Interactive API documentation is available at http://localhost:8000/docs.
 - `POST /api/v1/auth/register` — create a basic user account.
 - `POST /api/v1/auth/login` — create an opaque server-side session.
 - `GET /api/v1/auth/me` — return the signed-in account.
+- `PATCH /api/v1/auth/me` — update the display name with CSRF protection.
 - `POST /api/v1/auth/logout` — revoke the current session; requires the CSRF header.
 - `GET /api/v1/opportunities` — list verified public opportunities only.
 - `GET /api/v1/opportunities/review-queue` — list unreviewed opportunities for authorized reviewers.
