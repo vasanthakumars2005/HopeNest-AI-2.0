@@ -32,6 +32,16 @@ Interactive API documentation is available at http://localhost:8000/docs.
 - `GET /api/v1/opportunities/review-queue` — list unreviewed opportunities for authorized reviewers.
 - `POST /api/v1/opportunities/{id}/reviews` — submit a review decision; requires verification permission and evidence for verified decisions.
 
+## Initial administrator setup
+
+After applying migrations, provision the first super administrator once from a secure environment. Set `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` (12+ characters) and `BOOTSTRAP_ADMIN_NAME`, then run:
+
+```bash
+python scripts/bootstrap_super_admin.py
+```
+
+The command refuses to run if a super administrator already exists or the email is already registered. It does not print the password. Remove the bootstrap secret from the environment immediately after use. The bootstrap account begins with email verification pending; complete the email-verification feature before production use.
+
 ## Checks
 
 ```bash
