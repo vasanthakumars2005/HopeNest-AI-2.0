@@ -32,6 +32,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build web app
         run: npm run build
+      - name: Build production web container
+        run: docker build --build-arg NEXT_PUBLIC_API_BASE_URL=https://api.example.com/api/v1 -t hopenest-web:ci .
 
   api:
     name: API tests
@@ -55,3 +57,5 @@ jobs:
         run: ruff check app tests migrations
       - name: Run API tests
         run: pytest
+      - name: Build production API container
+        run: docker build -t hopenest-api:ci .
