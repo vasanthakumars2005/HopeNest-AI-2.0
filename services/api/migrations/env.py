@@ -6,7 +6,7 @@ from sqlalchemy import engine_from_config, pool
 from app.core.config import get_settings
 from app.db.base import Base
 from app.models import (  # noqa: F401
-    AuditEvent, Opportunity, OpportunityReview, OpportunitySource, User, UserSession,
+    AuditEvent, Opportunity, OpportunityReview, OpportunitySource, SavedOpportunity, User, UserSession,
 )
 
 config = context.config
