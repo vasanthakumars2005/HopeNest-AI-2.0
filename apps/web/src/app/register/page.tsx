@@ -30,7 +30,7 @@ export default function RegisterPage() {
       const result = await response.json().catch(() => null);
       if (!response.ok) throw new Error(result?.detail ?? "Registration failed. Please try again.");
       if (!result) throw new Error("The server returned an unreadable response. Please try again.");
-      window.location.assign("/opportunities");
+      window.location.assign("/onboarding");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Registration failed. Please try again.");
     } finally {

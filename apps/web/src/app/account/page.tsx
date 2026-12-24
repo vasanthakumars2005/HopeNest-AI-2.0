@@ -57,7 +57,7 @@ export default function AccountPage() {
   return <main className="account-page">
     <header className="topbar">
       <Link className="brand" href="/opportunities"><span className="brand-mark">H</span><span>HopeNest <span className="brand-light">AI 2.0</span></span></Link>
-      <nav><Link href="/opportunities">Opportunities</Link><Link href="/">Home</Link></nav>
+      <nav><Link href="/opportunities">Opportunities</Link><Link href="/onboarding">Edit preferences</Link><Link href="/">Home</Link></nav>
       <span className="nav-cta">Hi, {user.display_name}</span>
     </header>
     <section className="account-hero">

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.api.admin import router as admin_router
 from app.api.auth import router as auth_router
 from app.api.opportunities import router as opportunities_router
+from app.api.profile import router as profile_router
 from app.api.reviews import router as reviews_router
 from app.api.saved import router as saved_router
 from app.core.config import get_settings
@@ -38,6 +39,7 @@ app.include_router(admin_router, prefix="/api/v1")
 app.include_router(opportunities_router, prefix="/api/v1")
 app.include_router(reviews_router, prefix="/api/v1")
 app.include_router(saved_router, prefix="/api/v1")
+app.include_router(profile_router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["system"])

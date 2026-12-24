@@ -28,7 +28,9 @@ export default function LoginPage() {
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(data?.detail ?? "Unable to sign in. Please try again.");
       if (!data) throw new Error("The server returned an unreadable response. Please try again.");
-      window.location.href = "/opportunities";
+      const meResponse = await fetch(`${API_BASE}/auth/me`, { credentials: "include", cache: "no-store" });
+      const me = meResponse.ok ? await meResponse.json() : null;
+      window.location.href = me && !me.onboarding_completed && !me.onboarding_skipped ? "/onboarding" : "/account";
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to sign in.");
     } finally {
