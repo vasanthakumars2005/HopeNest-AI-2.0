@@ -99,7 +99,17 @@ export default function AccountPage() {
         <div><dt>Work interests</dt><dd>{preferences.job_interest?.join(", ")||"Not provided"}</dd></div>
         <div><dt>Top priorities</dt><dd>{preferences.top_priorities?.join(", ")||"Not provided"}</dd></div>
         <div><dt>Preferred language</dt><dd>{preferences.preferred_language||"Not provided"}</dd></div>
+        <div><dt>Interested sectors</dt><dd>{preferences.job_sectors?.join(", ")||"Not provided"}</dd></div>
+        <div><dt>Skills to develop</dt><dd>{preferences.skills_to_learn?.join(", ")||"Not provided"}</dd></div>
+        <div><dt>Scholarship alerts</dt><dd>{preferences.interested_in_scholarships===undefined?"Not set":preferences.interested_in_scholarships?"Yes":"No"}</dd></div>
+        <div><dt>Government schemes</dt><dd>{preferences.interested_in_government_schemes===undefined?"Not set":preferences.interested_in_government_schemes?"Yes":"No"}</dd></div>
+        <div><dt>Bank comparisons</dt><dd>{preferences.interested_in_bank_comparison===undefined?"Not set":preferences.interested_in_bank_comparison?"Yes":"No"}</dd></div>
+        <div><dt>Update frequency</dt><dd>{preferences.update_frequency||"Not set"}</dd></div>
+        <div><dt>Deadline reminders</dt><dd>{preferences.deadline_reminders===undefined?"Not set":preferences.deadline_reminders?"Enabled":"Disabled"}</dd></div>
+        <div><dt>Six-month goal</dt><dd>{preferences.personal_goal||"Not provided"}</dd></div>
       </dl>
+      <p className="account-private-note">These answers help HopeNest understand what you want to see. You can update them whenever your goals change.</p>
+      <Link className="account-action" href="/onboarding">Update dashboard questions <span>→</span></Link>
     </section>
     <section className="account-profile-card" style={{marginTop:24}}>
       <div className="account-card-heading"><div><span className="account-kicker">PERSONAL ACTIVITY</span><h2>Your saved opportunities</h2></div><Link href="/opportunities">Find more ↗</Link></div>
