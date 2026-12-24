@@ -23,14 +23,16 @@ export default function RegisterPage() {
     try {
       const response = await fetch(`${API}/auth/register`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ display_name: name, ...(contact.includes("@") ? { email: contact.trim() } : { phone: contact.trim() }), pin }),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.detail ?? "Registration failed.");
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(result?.detail ?? "Registration failed. Please try again.");
+      if (!result) throw new Error("The server returned an unreadable response. Please try again.");
       window.location.assign("/opportunities");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Registration failed.");
+      setError(reason instanceof Error ? reason.message : "Registration failed. Please try again.");
     } finally {
       setBusy(false);
     }
