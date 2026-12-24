@@ -13,11 +13,11 @@ type Profile = {
   deadline_reminders?: boolean; personal_goal?: string;
 };
 const sections = ["About you","Career goals","Learning","Financial interests","Dashboard preferences"];
-const jobTypes = ["Government jobs","Private jobs","Internships","Part-time work","Remote work"];
-const sectors = ["IT & technology","Banking & finance","Healthcare","Teaching","Engineering","Government services","Retail & sales","Manufacturing","Other"];
-const skillOptions = ["Communication","Computer basics","Programming","Data entry","Accounting","Design","Languages","Customer service","Leadership"];
+const jobTypes = ["All opportunities","Government jobs","Private jobs","Internships","Part-time work","Remote work"];
+const sectors = ["IT & technology","Banking & finance","Business & finance","Healthcare","Teaching","Engineering","Government services","Retail & sales","Manufacturing","Other"];
+const skillOptions = ["Communication","Computer basics","Programming","Data entry","Accounting","Business and finance","Design","Languages","Customer service","Leadership"];
 const learningOptions = ["Computer skills","Programming","English communication","Digital marketing","Accounting","Interview preparation","Entrepreneurship"];
-const priorities = ["Find a job","Continue education","Get a scholarship","Learn new skills","Find government schemes","Improve financial knowledge"];
+const priorities = ["Find a job","Get a job","Continue education","Get a scholarship","Learn new skills","Find government schemes","Improve financial knowledge"];
 
 function ToggleList({title,options,value,onChange,limit}:{title:string;options:string[];value:string[];onChange:(next:string[])=>void;limit?:number}) {
   return <fieldset className="onboard-field"><legend>{title}</legend><div className="onboard-check-grid">{options.map(option=><label className="onboard-check" key={option}><input type="checkbox" checked={value.includes(option)} disabled={!value.includes(option)&&limit!==undefined&&value.length>=limit} onChange={e=>onChange(e.target.checked?[...value,option]:value.filter(v=>v!==option))}/><span>{option}</span></label>)}</div></fieldset>;
@@ -74,7 +74,7 @@ export default function OnboardingPage() {
           <label className="onboard-field"><span>Highest education</span><select value={profile.education||""} onChange={e=>update("education",e.target.value)}><option value="">Choose later</option>{["Below 10th","10th pass","12th pass","ITI / Diploma","Undergraduate","Graduate","Postgraduate","Other"].map(v=><option key={v}>{v}</option>)}</select></label>
         </div>}
         {section===1&&<div className="onboard-grid">
-          <label className="onboard-field"><span>Current situation</span><select value={profile.current_status||""} onChange={e=>update("current_status",e.target.value)}><option value="">Choose later</option>{["Studying","Looking for a job","Employed","Self-employed","Taking a break","Other"].map(v=><option key={v}>{v}</option>)}</select></label>
+          <label className="onboard-field"><span>Current situation</span><select value={profile.current_status||""} onChange={e=>update("current_status",e.target.value)}><option value="">Choose later</option>{["Studying","Looking for a job","Looking for a career change","Employed","Self-employed","Taking a break","Other"].map(v=><option key={v}>{v}</option>)}</select></label>
           <ToggleList title="What kind of work interests you?" options={jobTypes} value={profile.job_interest||[]} onChange={v=>update("job_interest",v)}/>
           <ToggleList title="Which sectors interest you?" options={sectors} value={profile.job_sectors||[]} onChange={v=>update("job_sectors",v)}/>
           <ToggleList title="What skills do you already have?" options={skillOptions} value={profile.skills||[]} onChange={v=>update("skills",v)}/>
