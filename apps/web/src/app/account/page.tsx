@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 const API = "/api/v1";
-type User = { id:number; display_name:string; email:string|null; phone:string|null; role:string; is_active:boolean };
+type User = { id:number; display_name:string; email:string|null; phone:string|null; role:string; is_active:boolean; profile_data?:Record<string, any> };
 type Opportunity = { id:number; title:string; category:string; source_name:string; source_url:string };
 
 export default function AccountPage() {
@@ -51,8 +51,9 @@ export default function AccountPage() {
   if(loading) return <main className="account-page"><p className="account-loading">Loading your personal dashboard…</p></main>;
   if(!user) return <main className="account-page"><section className="account-error"><h1>Dashboard unavailable</h1><p>{error||"Please sign in to view your personal dashboard."}</p><Link className="account-action" href="/login">Sign in</Link></section></main>;
 
-  const profileComplete=(user.display_name.trim()?1:0)+(user.email||user.phone?1:0);
-  const profilePercent=Math.round(profileComplete/2*100);
+  const preferences=user.profile_data||{};
+  const profileFields=[preferences.age,preferences.district,preferences.state,preferences.preferred_language,preferences.education,preferences.current_status,preferences.job_interest?.length,preferences.top_priorities?.length];
+  const profilePercent=Math.round(profileFields.filter(Boolean).length/profileFields.length*100);
 
   return <main className="account-page">
     <header className="topbar">
@@ -88,6 +89,17 @@ export default function AccountPage() {
         </div>
         <div className="account-help-card"><span className="account-kicker">PROFILE COMPLETION</span><h3>{profilePercent}% complete</h3><p>{profilePercent===100?"Your basic account details are in place.":"Add the missing basic details when profile editing becomes available."}</p><div role="progressbar" aria-label="Profile completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={profilePercent} style={{height:8,background:"#e9e5df",borderRadius:99,overflow:"hidden"}}><div style={{height:"100%",width:`${profilePercent}%`,background:"#557b68",borderRadius:99}}/></div></div>
       </div>
+    </section>
+    <section className="account-profile-card" style={{marginTop:24}}>
+      <div className="account-card-heading"><div><span className="account-kicker">YOUR PREFERENCES</span><h2>What matters to you</h2></div><Link href="/onboarding">Edit answers ↗</Link></div>
+      <dl className="account-data">
+        <div><dt>Location</dt><dd>{[preferences.district,preferences.state].filter(Boolean).join(", ")||"Not provided"}</dd></div>
+        <div><dt>Education</dt><dd>{preferences.education||"Not provided"}</dd></div>
+        <div><dt>Current situation</dt><dd>{preferences.current_status||"Not provided"}</dd></div>
+        <div><dt>Work interests</dt><dd>{preferences.job_interest?.join(", ")||"Not provided"}</dd></div>
+        <div><dt>Top priorities</dt><dd>{preferences.top_priorities?.join(", ")||"Not provided"}</dd></div>
+        <div><dt>Preferred language</dt><dd>{preferences.preferred_language||"Not provided"}</dd></div>
+      </dl>
     </section>
     <section className="account-profile-card" style={{marginTop:24}}>
       <div className="account-card-heading"><div><span className="account-kicker">PERSONAL ACTIVITY</span><h2>Your saved opportunities</h2></div><Link href="/opportunities">Find more ↗</Link></div>
