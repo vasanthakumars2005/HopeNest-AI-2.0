@@ -5,30 +5,54 @@ import Link from "next/link";
 
 const API = "/api/v1";
 type User = { id:number; display_name:string; email:string|null; phone:string|null; role:string; is_active:boolean };
-type Opportunity = { id:number };
+type Opportunity = { id:number; title:string; category:string; source_name:string; source_url:string };
 
 export default function AccountPage() {
   const [user,setUser]=useState<User|null>(null);
-  const [count,setCount]=useState<number|null>(null);
+  const [catalogueCount,setCatalogueCount]=useState<number|null>(null);
+  const [saved,setSaved]=useState<Opportunity[]>([]);
+  const [savedError,setSavedError]=useState("");
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
 
   useEffect(()=>{
-    Promise.all([
-      fetch(`${API}/auth/me`,{credentials:"include",cache:"no-store"}),
-      fetch(`${API}/opportunities?limit=100`,{credentials:"include",cache:"no-store"})
-    ]).then(async ([profile,opportunities])=>{
-      if(profile.status===401 || profile.status===403){ window.location.replace("/login?next=%2Faccount"); return; }
-      if(!profile.ok) throw new Error("We couldn't load your account details.");
-      const me=await profile.json() as User;
-      setUser(me);
-      if(opportunities.ok){const rows=await opportunities.json() as Opportunity[];setCount(rows.length);}
-    }).catch(e=>setError(e instanceof Error?e.message:"Unable to load account details."))
-      .finally(()=>setLoading(false));
+    let active=true;
+    async function loadDashboard(){
+      try {
+        const profile=await fetch(`${API}/auth/me`,{credentials:"include",cache:"no-store"});
+        if(profile.status===401 || profile.status===403){ window.location.replace("/login?next=%2Faccount"); return; }
+        if(!profile.ok) throw new Error("We couldn't load your account details.");
+        const me=await profile.json() as User;
+        if(!active)return;
+        setUser(me);
+
+        const [catalogueResponse,savedResponse]=await Promise.all([
+          fetch(`${API}/opportunities?limit=100`,{cache:"no-store"}),
+          fetch(`${API}/saved-opportunities`,{credentials:"include",cache:"no-store"})
+        ]);
+        if(catalogueResponse.ok){
+          const rows=await catalogueResponse.json() as Opportunity[];
+          if(active)setCatalogueCount(rows.length);
+        }
+        if(savedResponse.ok){
+          const rows=await savedResponse.json() as Opportunity[];
+          if(active)setSaved(rows);
+        } else if(active) setSavedError("Your saved opportunities could not be loaded right now.");
+      } catch(e) {
+        if(active)setError(e instanceof Error?e.message:"Unable to load your dashboard.");
+      } finally {
+        if(active)setLoading(false);
+      }
+    }
+    loadDashboard();
+    return ()=>{active=false;};
   },[]);
 
-  if(loading) return <main className="account-page"><p className="account-loading">Loading your HopeNest account…</p></main>;
-  if(!user) return <main className="account-page"><section className="account-error"><h1>Account unavailable</h1><p>{error||"Please sign in to view your account."}</p><Link className="account-action" href="/login">Sign in</Link></section></main>;
+  if(loading) return <main className="account-page"><p className="account-loading">Loading your personal dashboard…</p></main>;
+  if(!user) return <main className="account-page"><section className="account-error"><h1>Dashboard unavailable</h1><p>{error||"Please sign in to view your personal dashboard."}</p><Link className="account-action" href="/login">Sign in</Link></section></main>;
+
+  const profileComplete=(user.display_name.trim()?1:0)+(user.email||user.phone?1:0);
+  const profilePercent=Math.round(profileComplete/2*100);
 
   return <main className="account-page">
     <header className="topbar">
@@ -37,9 +61,9 @@ export default function AccountPage() {
       <span className="nav-cta">Hi, {user.display_name}</span>
     </header>
     <section className="account-hero">
-      <div className="eyebrow"><span className="status-dot"/> YOUR PERSONAL SPACE</div>
+      <div className="eyebrow"><span className="status-dot"/> YOUR PERSONAL DASHBOARD</div>
       <h1>Welcome back,<br/><span>{user.display_name}.</span></h1>
-      <p>Your HopeNest account and platform overview, all in one place.</p>
+      <p>Your dashboard is built from the details and activity saved to your HopeNest account.</p>
     </section>
     <section className="account-dashboard">
       <div className="account-profile-card">
@@ -52,15 +76,22 @@ export default function AccountPage() {
           <div><dt>Account role</dt><dd>{user.role.replaceAll("_"," ")}</dd></div>
           <div><dt>Account status</dt><dd><span className={user.is_active?"account-status-active":"account-status-inactive"}>{user.is_active?"Active":"Inactive"}</span></dd></div>
         </dl>
-        <p className="account-private-note">Your details are visible only within your signed-in account.</p>
+        <p className="account-private-note">This information is retrieved from your signed-in account, not shared with other users.</p>
       </div>
       <div className="account-side-column">
-        <div className="account-overview-card"><span className="account-kicker">APPLICATION OVERVIEW</span><h2>Your HopeNest at a glance</h2>
-          <div className="account-stat-grid"><div><strong>{count===null?"—":count}</strong><span>Verified opportunities</span></div><div><strong>1</strong><span>Signed-in account</span></div></div>
+        <div className="account-overview-card"><span className="account-kicker">YOUR ACTIVITY</span><h2>Your HopeNest at a glance</h2>
+          <div className="account-stat-grid">
+            <div><strong>{saved.length}</strong><span>Opportunities you saved</span></div>
+            <div><strong>{catalogueCount===null?"—":catalogueCount}</strong><span>Verified opportunities available</span></div>
+          </div>
           <Link className="account-action" href="/opportunities">Explore opportunities <span>→</span></Link>
         </div>
-        <div className="account-help-card"><span className="account-kicker">NEED A HAND?</span><h3>Your next step starts here.</h3><p>Browse support, learning and work opportunities from the HopeNest catalogue.</p><Link href="/opportunities">Go to opportunities ↗</Link></div>
+        <div className="account-help-card"><span className="account-kicker">PROFILE COMPLETION</span><h3>{profilePercent}% complete</h3><p>{profilePercent===100?"Your basic account details are in place.":"Add the missing basic details when profile editing becomes available."}</p><div role="progressbar" aria-label="Profile completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={profilePercent} style={{height:8,background:"#e9e5df",borderRadius:99,overflow:"hidden"}}><div style={{height:"100%",width:`${profilePercent}%`,background:"#557b68",borderRadius:99}}/></div></div>
       </div>
+    </section>
+    <section className="account-profile-card" style={{marginTop:24}}>
+      <div className="account-card-heading"><div><span className="account-kicker">PERSONAL ACTIVITY</span><h2>Your saved opportunities</h2></div><Link href="/opportunities">Find more ↗</Link></div>
+      {savedError?<p role="status">{savedError}</p>:saved.length===0?<p>You haven’t saved any opportunities yet. Browse the catalogue and save listings you want to revisit.</p>:<div className="opportunity-list">{saved.map(item=><article className="opportunity-card" key={item.id}><div className="opportunity-meta"><span>{item.category}</span><span>Saved by you</span></div><h2>{item.title}</h2><p>{item.source_name}</p><a href={item.source_url} target="_blank" rel="noreferrer">Visit official source ↗</a></article>)}</div>}
     </section>
     <footer className="account-footer"><span>HopeNest AI 2.0</span><span>People first. Progress at your pace.</span></footer>
   </main>;
