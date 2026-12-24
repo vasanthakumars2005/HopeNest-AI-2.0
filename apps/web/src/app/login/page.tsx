@@ -25,8 +25,9 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(legacyMode ? { identifier, current_password: legacyPassword, pin } : { identifier, pin }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.detail ?? "Unable to sign in.");
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.detail ?? "Unable to sign in. Please try again.");
+      if (!data) throw new Error("The server returned an unreadable response. Please try again.");
       window.location.href = "/opportunities";
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to sign in.");
